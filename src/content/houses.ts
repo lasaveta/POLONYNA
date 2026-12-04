@@ -26,7 +26,8 @@ export default {
   },
   included:
     'firewood · linen & towels · fast Wi-Fi · free parking · coffee & tea · fully equipped kitchen',
-  // booked — зайняті дати, які не можна обрати, обидві включно:
+  // booked — зайняті дати, які не можна обрати, обидві включно.
+  // Бронювання з сайту додаються самі з таблиці заявок, тут — лише додаткові:
   // booked: [{ from: '2026-12-19', to: '2026-12-23' }]
   items: [
     {

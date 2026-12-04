@@ -2,6 +2,7 @@
 import Button from './Button.astro';
 import Modal from './Modal.astro';
 import calendar from '../content/calendar';
+import form from '../content/form';
 ---
 
 <Modal
@@ -9,6 +10,7 @@ import calendar from '../content/calendar';
   aria-label={calendar.title}
   data-months={JSON.stringify(calendar.months)}
   data-booked-label={calendar.booked}
+  data-endpoint={form.endpoint}
 >
   <div class="calendar">
     <div class="panel">
@@ -173,6 +175,11 @@ import calendar from '../content/calendar';
 <script>
   // Дати — рядки «2026-12-19»: їх можна порівнювати напряму, без часових поясів.
   // Обраний період зберігається на картці будинку: data-check-in і data-check-out.
+  interface Range {
+    from: string;
+    to: string;
+  }
+
   const modal = document.querySelector<HTMLDialogElement>('#calendar')!;
   const root = modal.querySelector<HTMLElement>('.calendar')!;
   const monthLabel = modal.querySelector('.month')!;
@@ -181,8 +188,8 @@ import calendar from '../content/calendar';
   const saveButton = modal.querySelector<HTMLButtonElement>('[data-save]')!;
   const months: string[] = JSON.parse(modal.dataset.months!);
 
-  let house: HTMLElement;
-  let booked: { from: string; to: string }[] = [];
+  let house: HTMLElement | undefined;
+  let booked: Range[] = [];
   let today = '';
   let year = 0;
   let month = 0;
@@ -192,8 +199,8 @@ import calendar from '../content/calendar';
   const toKey = (y: number, m: number, d: number) =>
     `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 
-  const overlapsBooked = (from: string, to: string) =>
-    booked.some((range) => range.from <= to && range.to >= from);
+  const overlapsBooked = (from: string, to: string, ranges = booked) =>
+    ranges.some((range) => range.from <= to && range.to >= from);
 
   function getState(date: string) {
     if (overlapsBooked(date, date)) return 'booked';
@@ -273,8 +280,40 @@ import calendar from '../content/calendar';
   days.forEach((day) => day.addEventListener('click', () => select(day.dataset.date!)));
 
   saveButton.addEventListener('click', () => {
-    house.dataset.checkIn = checkIn;
-    house.dataset.checkOut = checkOut;
+    house!.dataset.checkIn = checkIn;
+    house!.dataset.checkOut = checkOut;
     modal.close();
   });
+
+  // Зайняті дати з content/houses.ts доповнюємо бронюваннями з таблиці заявок
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-house]')].map((card) => ({
+    card,
+    fixed: JSON.parse(card.dataset.booked!) as Range[],
+  }));
+
+  async function loadBooked() {
+    const response = await fetch(modal.dataset.endpoint!);
+    const result: { booked?: Record<string, Range[]> } = await response.json();
+
+    cards.forEach(({ card, fixed }) => {
+      const ranges = [...fixed, ...(result.booked?.[card.dataset.house!] ?? [])];
+      card.dataset.booked = JSON.stringify(ranges);
+
+      // Обрані дати могли щойно зайняти
+      const { checkIn: from, checkOut: to } = card.dataset;
+      if (from && to && overlapsBooked(from, to, ranges)) {
+        card.dataset.checkIn = '';
+        card.dataset.checkOut = '';
+      }
+
+      if (modal.open && card === house) {
+        booked = ranges;
+        if (checkIn && overlapsBooked(checkIn, checkOut || checkIn)) checkIn = checkOut = '';
+        render();
+      }
+    });
+  }
+
+  // pageshow спрацьовує і при завантаженні, і при поверненні кнопкою «Назад»
+  window.addEventListener('pageshow', () => loadBooked().catch(console.error));
 </script>
