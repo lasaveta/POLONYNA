@@ -6,4 +6,6 @@ import site from './src/content/site.json' with { type: 'json' };
 export default defineConfig({
   site: site.url,
   base: site.base,
+  // Стилі лежать у самій сторінці: перший екран не чекає на окремі файли
+  build: { inlineStylesheets: 'always' },
 });

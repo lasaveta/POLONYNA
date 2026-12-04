@@ -1,12 +1,20 @@
 ---
 import { Image } from 'astro:assets';
 import features from '../../content/features';
+import { responsive } from '../../utils/image';
 ---
 
 <section class="features">
   <div class="top">
     <h2 class="title">{features.title}</h2>
-    <Image class="image" src={features.image.src} alt={features.image.alt} quality="high" />
+    <Image
+      class="image"
+      src={features.image.src}
+      alt={features.image.alt}
+      {...responsive(features.image.src, 1900, [750, 1000, 1350])}
+      sizes="(min-width: 1024px) 673px, 100vw"
+      quality="high"
+    />
   </div>
 
   <ul class="list">

@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import CallForm from '../CallForm.astro';
 import contact from '../../content/contact';
+import { responsive } from '../../utils/image';
 ---
 
 <section class="contact" id="contact">
@@ -15,7 +16,14 @@ import contact from '../../content/contact';
     </div>
   </div>
 
-  <Image class="image" src={contact.image.src} alt={contact.image.alt} width={1300} quality="high" />
+  <Image
+    class="image"
+    src={contact.image.src}
+    alt={contact.image.alt}
+    {...responsive(contact.image.src, 1300, [750, 1000])}
+    sizes="(min-width: 1024px) 650px, 100vw"
+    quality="high"
+  />
 </section>
 
 <style>

@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import about from '../../content/about';
+import { responsive } from '../../utils/image';
 ---
 
 <section class="about" id="about">
@@ -9,10 +10,24 @@ import about from '../../content/about';
     <p class="text">{about.intro}</p>
   </div>
 
-  <Image class="photo house" src={about.house.src} width={Math.min(1900, about.house.src.width)} alt={about.house.alt} quality="high" />
+  <Image
+    class="photo house"
+    src={about.house.src}
+    alt={about.house.alt}
+    {...responsive(about.house.src, 1900, [450, 700, 937])}
+    sizes="(min-width: 1024px) 650px, 50vw"
+    quality="high"
+  />
 
   <div class="aside">
-    <Image class="photo valley" src={about.valley.src} width={Math.min(1900, about.valley.src.width)} alt={about.valley.alt} quality="high" />
+    <Image
+      class="photo valley"
+      src={about.valley.src}
+      alt={about.valley.alt}
+      {...responsive(about.valley.src, 1900, [750, 1000])}
+      sizes="(min-width: 1024px) 315px, 100vw"
+      quality="high"
+    />
     <p class="note">{about.note}</p>
   </div>
 </section>

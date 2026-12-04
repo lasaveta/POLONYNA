@@ -4,24 +4,35 @@ import Header from '../Header.astro';
 import hero from '../../content/hero';
 
 // Для мобільного в макеті інші фото, тому <picture> з двома файлами
-const load = async (name: string, { src, mobile, alt }: typeof hero.house, first = false) => ({
+const load = async (name: string, { src, mobile, alt }: typeof hero.house, attrs: object) => ({
   name,
   alt,
-  first,
+  attrs,
   desktop: await getImage({ src, quality: 'high' }),
-  mobile: await getImage({ src: mobile, width: Math.min(mobile.width, 1100), quality: 'high' }),
+  mobile: await getImage({
+    src: mobile,
+    width: Math.min(mobile.width, 1100),
+    widths: [700, 920, 1100].filter((width) => width <= mobile.width),
+    quality: 'high',
+  }),
 });
 
-// Шари знизу вгору. Анімація починається з ночі, тому нічні фото теж вантажаться одразу
+// Анімація починається з ночі, тому нічні фото вантажаться першими. Решта сховані під ними
+// і чекають, доки завантажиться сторінка. Без анімації одразу видно світанок (main)
+const first = { loading: 'eager', decoding: 'sync', fetchpriority: 'high' };
+const main = { loading: 'lazy', decoding: 'async', fetchpriority: 'high' };
+const later = { loading: 'lazy', decoding: 'async', fetchpriority: 'low' };
+
+// Шари знизу вгору
 const backgrounds = await Promise.all([
-  load('background', hero.background, true),
-  load('background sunset', hero.sunset),
-  load('background day', hero.day),
-  load('background night', hero.night, true),
+  load('background', hero.background, main),
+  load('background sunset', hero.sunset, later),
+  load('background day', hero.day, later),
+  load('background night', hero.night, first),
 ]);
 const houses = await Promise.all([
-  load('house', hero.house, true),
-  load('house night', hero.houseNight, true),
+  load('house', hero.house, main),
+  load('house night', hero.houseNight, first),
 ]);
 const sky = `--sky: url('${hero.sky.mobile.src}'); --sky-desktop: url('${hero.sky.src.src}')`;
 ---
@@ -29,10 +40,10 @@ const sky = `--sky: url('${hero.sky.mobile.src}'); --sky-desktop: url('${hero.sk
 <section class="hero">
   <div class="scene">
     {
-      backgrounds.map(({ name, alt, first, desktop, mobile }) => (
+      backgrounds.map(({ name, alt, attrs, desktop, mobile }) => (
         <picture>
           <source media="(min-width: 600px)" srcset={desktop.src} width={desktop.attributes.width} height={desktop.attributes.height} />
-          <img class={name} src={mobile.src} width={mobile.attributes.width} height={mobile.attributes.height} alt={alt} loading={first ? 'eager' : 'lazy'} decoding={first ? 'sync' : 'async'} fetchpriority={first ? 'high' : 'low'} />
+          <img class={name} src={mobile.src} width={mobile.attributes.width} height={mobile.attributes.height} alt={alt} {...attrs} />
         </picture>
       ))
     }
@@ -49,10 +60,10 @@ const sky = `--sky: url('${hero.sky.mobile.src}'); --sky-desktop: url('${hero.sk
     <h1 class="title" data-enter="name">{hero.title}</h1>
 
     {
-      houses.map(({ name, alt, desktop, mobile }) => (
+      houses.map(({ name, alt, attrs, desktop, mobile }) => (
         <picture>
           <source media="(min-width: 600px)" srcset={desktop.src} width={desktop.attributes.width} height={desktop.attributes.height} />
-          <img class={name} src={mobile.src} width={mobile.attributes.width} height={mobile.attributes.height} alt={alt} loading="eager" decoding="sync" fetchpriority="high" />
+          <img class={name} src={mobile.src} srcset={mobile.srcSet.attribute} sizes="125vw" width={mobile.attributes.width} height={mobile.attributes.height} alt={alt} {...attrs} />
         </picture>
       ))
     }
@@ -180,11 +191,15 @@ const sky = `--sky: url('${hero.sky.mobile.src}'); --sky-desktop: url('${hero.sk
 
   /* Початковий кадр анімації — темний ранок */
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    .day,
-    .sunset,
     .night,
-    .light {
+    .light,
+    .hero[data-loaded] :is(.background, .house) {
       display: block;
+    }
+
+    /* Доки фото сховані, браузер їх не вантажить */
+    .hero:not([data-loaded]) :is(.background, .house):not(.night) {
+      display: none;
     }
 
     .day,
@@ -271,6 +286,11 @@ const sky = `--sky: url('${hero.sky.mobile.src}'); --sky-desktop: url('${hero.sk
   const hero = document.querySelector<HTMLElement>('.hero')!;
   const scene = hero.querySelector<HTMLElement>('.scene')!;
   const $ = gsap.utils.selector(hero);
+
+  // Фото під нічними вантажаться, коли перший екран уже готовий
+  const showLater = () => (hero.dataset.loaded = '');
+  if (document.readyState === 'complete') showLater();
+  else window.addEventListener('load', showLater, { once: true });
 
   // Половина дуги по горизонталі та її висота, у відсотках екрана.
   // Дуга більша за екран: опівдні сонце над його верхнім краєм, видно лише світло

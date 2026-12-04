@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import faq from '../../content/faq';
+import { responsive } from '../../utils/image';
 ---
 
 <section class="faq" id="faq">
@@ -31,7 +32,14 @@ import faq from '../../content/faq';
   </div>
 
   <a class="map" href={faq.map.href} target="_blank" rel="noopener">
-    <Image class="image" src={faq.map.src} width={Math.min(2200, faq.map.src.width)} alt={faq.map.alt} quality="high" />
+    <Image
+      class="image"
+      src={faq.map.src}
+      alt={faq.map.alt}
+      {...responsive(faq.map.src, 2200, [750, 1100])}
+      sizes="(min-width: 1024px) 542px, 100vw"
+      quality="high"
+    />
   </a>
 </section>
 
