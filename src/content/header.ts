@@ -1,3 +1,4 @@
+import { withBase } from '../utils/path';
 import logo from '../assets/hero/logo.svg';
 
 export default {
@@ -5,10 +6,10 @@ export default {
   nav: {
     label: 'Main',
     links: [
-      { text: 'About', href: '/#about' },
-      { text: 'Views', href: '/#views' },
-      { text: 'Houses', href: '/#houses' },
-      { text: 'FAQ', href: '/#faq' },
+      { text: 'About', href: withBase('/#about') },
+      { text: 'Views', href: withBase('/#views') },
+      { text: 'Houses', href: withBase('/#houses') },
+      { text: 'FAQ', href: withBase('/#faq') },
     ],
   },
 };

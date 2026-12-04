@@ -1,5 +1,6 @@
 ---
 import Button from '../Button.astro';
+import { withBase } from '../../utils/path';
 import Scene from '../Scene.astro';
 import notFound from '../../content/notFound';
 ---
@@ -10,5 +11,5 @@ import notFound from '../../content/notFound';
   text={notFound.text}
   image={notFound.image}
 >
-  <Button href="/" variant="light" arrow>{notFound.back}</Button>
+  <Button href={withBase('/')} variant="light" arrow>{notFound.back}</Button>
 </Scene>

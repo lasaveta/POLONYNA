@@ -1,7 +1,9 @@
 import { defineConfig } from 'astro/config';
 import site from './src/content/site.json' with { type: 'json' };
 
-// Домен сайту вписується в src/content/site.json → "url"
+// Адреса сайту вписується в src/content/site.json: "url" — домен, "base" — папка на ньому.
+// Для власного домену "base" має бути "/"
 export default defineConfig({
-  site: site.url || undefined,
+  site: site.url,
+  base: site.base,
 });

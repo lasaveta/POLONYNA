@@ -1,5 +1,6 @@
 ---
 import Button from '../Button.astro';
+import { withBase } from '../../utils/path';
 import CopyLink from '../CopyLink.astro';
 import contacts from '../../content/contacts';
 import privacy from '../../content/privacy';
@@ -37,7 +38,7 @@ import privacy from '../../content/privacy';
   </section>
 
   <div class="back">
-    <Button href="/" variant="dark" arrow>{privacy.back}</Button>
+    <Button href={withBase('/')} variant="dark" arrow>{privacy.back}</Button>
   </div>
 </article>
 
