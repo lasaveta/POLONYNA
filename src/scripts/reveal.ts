@@ -3,7 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// На мобільному анімації ледь помітні: менший зсув, без розмиття, літери майже разом
+// На мобільному анімації ледь помітні: менший зсув, без розмиття, слова майже разом
 const desktop = window.matchMedia('(min-width: 1024px)').matches;
 
 const OFFSET = desktop ? 30 : 8;
@@ -60,14 +60,12 @@ export function reveal(selector: string, { cards = false, trigger }: Options = {
   });
 }
 
-// stagger — за скільки секунд стартують усі літери заголовка чи всі слова абзацу
-const TITLE = desktop
-  ? { y: 12, blur: 6, duration: 0.8, stagger: 0.5, ease: 'sine.out' }
-  : { y: 4, blur: 0, duration: 0.6, stagger: 0.15, ease: 'sine.out' };
+const TITLE = desktop ? { y: 12, blur: 6, duration: 0.8 } : { y: 4, blur: 0, duration: 0.6 };
+// stagger — за скільки секунд стартують усі слова абзацу
 const TEXT = desktop
   ? { y: 15, duration: 0.5, stagger: 0.4, ease: 'sine.out' }
   : { y: 4, duration: 0.5, stagger: 0.15, ease: 'sine.out' };
-const NAME_Y = desktop ? '0.15em' : '0.04em'; // літери назви великі, тож зсув залежить від їхнього розміру
+const NAME_Y = desktop ? '0.15em' : '0.04em'; // назва велика, тож зсув залежить від їхнього розміру
 const TEXT_DELAY = 0.2; // текст іде слідом за заголовком
 
 /** Ділить текст на слова. Рядки переносяться як звичайно */
@@ -77,7 +75,8 @@ function splitWords(el: HTMLElement) {
   const content = document.createElement('span');
   content.setAttribute('aria-hidden', 'true');
 
-  text.split(/(\s+)/).forEach((part) => {
+  // Нерозривний пробіл лишається всередині слова, інакше рядки перенесуться інакше
+  text.split(/([^\S\u00a0]+)/).forEach((part) => {
     if (!part.trim()) {
       content.append(part);
       return;
@@ -101,37 +100,6 @@ function splitWords(el: HTMLElement) {
   };
 }
 
-/** Ділить слово на літери */
-function splitLetters(word: HTMLElement) {
-  const node = word.firstChild!;
-  const range = document.createRange();
-  const left = (el: Element | Range) => el.getBoundingClientRect().left;
-
-  const lefts = [...word.textContent!].map((_, i) => {
-    range.setStart(node, i);
-    range.setEnd(node, i + 1);
-    return left(range);
-  });
-
-  const letters = [...word.textContent!].map((letter) => {
-    const el = document.createElement('span');
-    el.style.display = 'inline-block';
-    el.textContent = letter;
-    return el;
-  });
-  word.replaceChildren(...letters);
-
-  // Окремі літери втрачають кернінг, тому повертаємо їм відстані з цілого слова
-  const shifts = letters.map((el, i) =>
-    i ? lefts[i] - lefts[i - 1] - (left(el) - left(letters[i - 1])) : 0,
-  );
-  letters.forEach((el, i) => {
-    if (shifts[i]) el.style.marginLeft = `${shifts[i]}px`;
-  });
-
-  return letters;
-}
-
 /** Ховає текст, доки до нього не доскролили. Усередині елемента має бути лише текст */
 function onReveal(selector: string, animate: (el: HTMLElement, i: number) => void) {
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
@@ -144,26 +112,24 @@ function onReveal(selector: string, animate: (el: HTMLElement, i: number) => voi
       once: true,
       onEnter: (entered) =>
         (entered as HTMLElement[]).forEach((el, i) => {
-          animate(el, i);
           gsap.set(el, { clearProps: 'opacity' });
+          animate(el, i);
         }),
     });
   });
 }
 
-/** Заголовок: літери по черзі м'яко випливають знизу з розмиття */
+/** Заголовок м'яко випливає знизу цілим: поділ на літери давав стрибок, коли вони склеювалися назад */
 function playTitle(el: HTMLElement) {
-  const { words, revert } = splitWords(el);
-  const { y, blur, duration, stagger, ease } = TITLE;
+  const { y, blur, duration } = TITLE;
 
-  gsap.from(words.flatMap(splitLetters), {
+  gsap.from(el, {
     opacity: 0,
     y,
-    filter: `blur(${blur}px)`,
+    ...(blur && { filter: `blur(${blur}px)` }),
     duration,
-    ease,
-    stagger: { amount: stagger },
-    onComplete: revert,
+    ease: 'sine.out',
+    clearProps: 'opacity,transform,filter',
   });
 }
 
@@ -183,19 +149,9 @@ function playText(el: HTMLElement, delay = 0) {
   });
 }
 
-/** Назва на першому екрані: як основний текст, але по літерах. Блюр робить CSS */
+/** Назва на першому екрані: скрипт лише піднімає її, прозорість і блюр робить CSS */
 function playName(el: HTMLElement) {
-  const { words, revert } = splitWords(el);
-  const { duration, stagger, ease } = TEXT;
-
-  gsap.from(words.flatMap(splitLetters), {
-    opacity: 0,
-    y: NAME_Y,
-    duration,
-    ease,
-    stagger: { amount: stagger },
-    onComplete: revert,
-  });
+  gsap.from(el, { y: NAME_Y, duration: 0.9, ease: 'sine.out', clearProps: 'transform' });
 }
 
 /** Заголовки блоків при скролі */
