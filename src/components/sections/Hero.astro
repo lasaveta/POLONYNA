@@ -37,44 +37,64 @@ const houses = await Promise.all([
 const sky = `--sky: url('${hero.sky.mobile.src}'); --sky-desktop: url('${hero.sky.src.src}')`;
 ---
 
-<section class="hero">
-  <div class="scene">
-    {
-      backgrounds.map(({ name, alt, attrs, desktop, mobile }) => (
-        <picture>
-          <source media="(min-width: 600px)" srcset={desktop.src} width={desktop.attributes.width} height={desktop.attributes.height} />
-          <img class={name} src={mobile.src} width={mobile.attributes.width} height={mobile.attributes.height} alt={alt} {...attrs} />
-        </picture>
-      ))
-    }
+{/* Другий блок передається всередину: на мобільному він стоїть під першим, поки минає доба */}
+<div class="stage">
+  <div class="pinned" data-pinned>
+    <section class="hero">
+      <div class="scene">
+        {
+          backgrounds.map(({ name, alt, attrs, desktop, mobile }) => (
+            <picture>
+              <source media="(min-width: 600px)" srcset={desktop.src} width={desktop.attributes.width} height={desktop.attributes.height} />
+              <img class={name} src={mobile.src} width={mobile.attributes.width} height={mobile.attributes.height} alt={alt} {...attrs} />
+            </picture>
+          ))
+        }
 
-    <div class="light" aria-hidden="true">
-      <div class="orbit"><div class="glow"></div></div>
-      <div class="sky" style={sky}>
-        <div class="orbit"><div class="sun"></div></div>
+        <div class="light" aria-hidden="true">
+          <div class="orbit"><div class="glow"></div></div>
+          <div class="sky" style={sky}>
+            <div class="orbit"><div class="sun"></div></div>
+          </div>
+        </div>
+
+        <Header />
+
+        <h1 class="title" data-enter="name">{hero.title}</h1>
+
+        {
+          houses.map(({ name, alt, attrs, desktop, mobile }) => (
+            <picture>
+              <source media="(min-width: 600px)" srcset={desktop.src} width={desktop.attributes.width} height={desktop.attributes.height} />
+              <img class={name} src={mobile.src} srcset={mobile.srcSet.attribute} sizes="125vw" width={mobile.attributes.width} height={mobile.attributes.height} alt={alt} {...attrs} />
+            </picture>
+          ))
+        }
+
+        <div class="light rays" aria-hidden="true">
+          <div class="orbit"><div class="ray"></div></div>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <Header />
-
-    <h1 class="title" data-enter="name">{hero.title}</h1>
-
-    {
-      houses.map(({ name, alt, attrs, desktop, mobile }) => (
-        <picture>
-          <source media="(min-width: 600px)" srcset={desktop.src} width={desktop.attributes.width} height={desktop.attributes.height} />
-          <img class={name} src={mobile.src} srcset={mobile.srcSet.attribute} sizes="125vw" width={mobile.attributes.width} height={mobile.attributes.height} alt={alt} {...attrs} />
-        </picture>
-      ))
-    }
-
-    <div class="light rays" aria-hidden="true">
-      <div class="orbit"><div class="ray"></div></div>
-    </div>
+    <slot />
   </div>
-</section>
+  {/* Сюди веде «About»: сам блок закріплений, тож браузер не знав би, куди прокрутити */}
+  <span class="anchor" id="about"></span>
+</div>
 
 <style>
+  .stage {
+    position: relative;
+  }
+
+  /* Верх другого блоку: висота першого екрана плюс скрол, поки він закріплений */
+  .anchor {
+    position: absolute;
+    top: 0;
+    margin-top: calc(628 / 393 * 100%);
+  }
+
   /* Відсотки — координати шарів у фреймі 393×628 */
   .scene {
     position: relative;
@@ -221,9 +241,28 @@ const sky = `--sky: url('${hero.sky.mobile.src}'); --sky-desktop: url('${hero.sk
     }
   }
 
-  /* Екран стоїть на місці, поки минає доба. На вертикальних планшетах він низький, тому не закріплюється */
-  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (max-width: 599px),
-    (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-aspect-ratio: 1 / 1) {
+  /* Екран стоїть на місці, поки минає доба. На мобільному — разом із другим блоком, бо під ним є місце */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (max-width: 599px) {
+    .pinned {
+      position: sticky;
+      top: 0;
+    }
+
+    .stage::after {
+      content: '';
+      display: block;
+      height: 240vh;
+      height: 240svh;
+    }
+
+    .anchor {
+      top: 240vh;
+      top: 240svh;
+    }
+  }
+
+  /* На вертикальних планшетах екран низький, тому не закріплюється */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 600px) and (min-aspect-ratio: 1 / 1) {
     .scene {
       position: sticky;
       top: 0;
@@ -235,10 +274,19 @@ const sky = `--sky: url('${hero.sky.mobile.src}'); --sky-desktop: url('${hero.sk
       height: 240vh;
       height: 240svh;
     }
+
+    .anchor {
+      top: 240vh;
+      top: 240svh;
+    }
   }
 
   /* Відсотки — координати шарів у фреймі 1440×900 */
   @media (min-width: 600px) {
+    .anchor {
+      margin-top: calc(900 / 1440 * 100%);
+    }
+
     .scene {
       aspect-ratio: 1440 / 900;
       border-radius: 0 0 var(--radius-pill) var(--radius-pill);
@@ -285,6 +333,8 @@ const sky = `--sky: url('${hero.sky.mobile.src}'); --sky-desktop: url('${hero.sk
 
   const hero = document.querySelector<HTMLElement>('.hero')!;
   const scene = hero.querySelector<HTMLElement>('.scene')!;
+  const stage = document.querySelector<HTMLElement>('.stage')!;
+  const pinned = stage.querySelector<HTMLElement>('.pinned')!;
   const $ = gsap.utils.selector(hero);
 
   // Фото під нічними вантажаться, коли перший екран уже готовий
@@ -307,10 +357,14 @@ const sky = `--sky: url('${hero.sky.mobile.src}'); --sky-desktop: url('${hero.sk
       .timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
-          trigger: hero,
+          trigger: stage,
           start: 'top top',
           // Якщо екран не закріплений, доба минає, поки його ще видно
-          end: () => `+=${hero.offsetHeight - scene.offsetHeight || scene.offsetHeight * 0.6}`,
+          end: () => {
+            const distance =
+              stage.offsetHeight - pinned.offsetHeight || hero.offsetHeight - scene.offsetHeight;
+            return `+=${distance || scene.offsetHeight * 0.6}`;
+          },
           scrub: 0.6,
           invalidateOnRefresh: true,
         },

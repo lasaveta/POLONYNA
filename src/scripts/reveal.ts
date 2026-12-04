@@ -12,11 +12,27 @@ const STAGGER = 0.1;
 const VIEWPORT = 0.88; // блок з'являється, коли його верх піднявся до 88% висоти екрана
 const BOTTOM_GAP = 100; // блоки в самому низу сторінки з'являються трохи раніше її кінця
 
-const below = (el: Element) => el.getBoundingClientRect().top >= window.innerHeight;
+// Блок, закріплений разом із першим екраном (Hero), видно одразу. Запас — на панель браузера, що ховається
+const PINNED_GAP = 1.2;
+
+const below = (el: Element) =>
+  el.getBoundingClientRect().top >= window.innerHeight * (el.closest('[data-pinned]') ? PINNED_GAP : 1);
+
+/** Скільки закріплений блок ще стоятиме на місці */
+function pinnedLeft(el: Element) {
+  const pinned = el.closest<HTMLElement>('[data-pinned]');
+  if (!pinned) return 0;
+  const stage = pinned.parentElement!.getBoundingClientRect();
+  return stage.bottom - pinned.getBoundingClientRect().bottom;
+}
 
 const start = (self: ScrollTrigger) => {
   const el = self.trigger!;
-  const top = el.getBoundingClientRect().top + window.scrollY - Number(gsap.getProperty(el, 'y'));
+  const top =
+    el.getBoundingClientRect().top +
+    window.scrollY +
+    pinnedLeft(el) -
+    Number(gsap.getProperty(el, 'y'));
   return Math.min(
     top - window.innerHeight * VIEWPORT,
     ScrollTrigger.maxScroll(window) - BOTTOM_GAP,
