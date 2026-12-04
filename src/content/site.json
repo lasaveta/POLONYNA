@@ -1,0 +1,21 @@
+{
+  "url": "",
+  "name": "Polonyna",
+  "lang": "en",
+  "locale": "en_US",
+  "title": "Polonyna — Timber Houses in the Carpathian Mountains",
+  "description": "Polonyna is a small collection of timber houses on a high Carpathian meadow, far from traffic, notifications, and the grey routine of the city.",
+  "themeColor": "#eaeaea",
+  "ogImage": {
+    "src": "/og-image.jpg",
+    "type": "image/jpeg",
+    "width": 1200,
+    "height": 630,
+    "alt": "A timber A-frame house with glowing windows on a misty Carpathian meadow, with the word Polonyna behind it"
+  },
+  "address": {
+    "locality": "Dzembronia",
+    "region": "Ivano-Frankivsk Oblast",
+    "country": "UA"
+  }
+}

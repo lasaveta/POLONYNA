@@ -1,0 +1,97 @@
+---
+import CallForm from './CallForm.astro';
+import Modal from './Modal.astro';
+import reserve from '../content/reserve';
+---
+
+<Modal id="reserve" aria-label={reserve.title}>
+  <div class="panel">
+    <button class="close" type="button" aria-label={reserve.close} data-close>
+      <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <path d="m1 1 24 24M25 1 1 25" />
+      </svg>
+    </button>
+
+    <h2 class="title">{reserve.title}</h2>
+    <p class="text">{reserve.text}</p>
+
+    <CallForm theme="dark" submit={reserve.submit} hints={reserve.hints}>
+      <input type="hidden" name="house" />
+      <input type="hidden" name="checkIn" />
+      <input type="hidden" name="checkOut" />
+    </CallForm>
+  </div>
+</Modal>
+
+<style>
+  .panel {
+    position: relative;
+    width: min(100% - 2 * var(--container-padding), var(--container-width) * 500 / 1320);
+    max-height: 100%;
+    padding: calc(var(--space-xl) + var(--space-md)) var(--space-lg);
+    overflow-y: auto;
+    border-radius: var(--radius-lg);
+    background: var(--color-accent);
+  }
+
+  .close {
+    position: absolute;
+    top: var(--space-sm);
+    right: var(--space-sm);
+    display: grid;
+    padding: var(--space-sm);
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .close:hover {
+    color: var(--color-gray-2);
+  }
+
+  .title {
+    font-family: var(--font-heading);
+    font-size: var(--text-h3);
+    font-style: italic;
+    font-weight: var(--weight-semibold);
+    text-transform: uppercase;
+  }
+
+  .text {
+    margin-block: var(--space-2xs) var(--space-lg);
+    font-size: var(--text-body-sm);
+  }
+
+  @media (min-width: 1024px) {
+    .panel {
+      padding: calc(var(--space-2xl) + var(--space-xs)) calc(var(--space-xl) + var(--space-sm));
+    }
+
+    .close {
+      top: calc(var(--space-md) + var(--space-2xs));
+      right: var(--space-lg);
+    }
+
+    .text {
+      margin-bottom: var(--space-xl);
+    }
+  }
+</style>
+
+<script>
+  const modal = document.querySelector<HTMLDialogElement>('#reserve')!;
+  const form = modal.querySelector('form')!;
+
+  // Разом із заявкою підуть назва будинку й дати, збережені в календарі
+  document.querySelectorAll('[data-reserve]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const { house, checkIn, checkOut } = button.closest<HTMLElement>('[data-house]')!.dataset;
+      const values = { house, checkIn, checkOut };
+
+      Object.entries(values).forEach(([name, value]) => {
+        form.querySelector<HTMLInputElement>(`[name="${name}"]`)!.value = value ?? '';
+      });
+      modal.showModal();
+    });
+  });
+</script>

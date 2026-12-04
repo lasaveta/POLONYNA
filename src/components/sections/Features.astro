@@ -1,0 +1,152 @@
+---
+import { Image } from 'astro:assets';
+import features from '../../content/features';
+---
+
+<section class="features">
+  <div class="top">
+    <h2 class="title">{features.title}</h2>
+    <Image class="image" src={features.image.src} alt={features.image.alt} quality="high" />
+  </div>
+
+  <ul class="list">
+    {
+      features.items.map((item) => (
+        <li class="item">
+          <span class="number">{item.number}</span>
+          <h3 class="item-title">{item.title}</h3>
+          <p class="text">{item.text}</p>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .features {
+    padding: var(--space-section) var(--container-padding) 0;
+  }
+
+  .top {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  .title {
+    color: var(--color-accent);
+    font-family: var(--font-heading);
+    font-size: var(--text-h2);
+    font-style: italic;
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-heading);
+    text-transform: uppercase;
+  }
+
+  .image {
+    width: 100%;
+    aspect-ratio: 353 / 164;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+  }
+
+  .list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+    margin-top: var(--space-lg);
+    list-style: none;
+  }
+
+  .item {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2xs);
+  }
+
+  .number {
+    color: var(--color-accent);
+    font-family: var(--font-heading);
+    font-size: var(--text-number);
+  }
+
+  .item-title {
+    font-size: var(--text-title);
+    font-weight: var(--weight-semibold);
+  }
+
+  .text {
+    color: var(--color-gray-1);
+    font-size: var(--text-body-sm);
+  }
+
+  /* При наведенні номер і назва зеленіють, а картка трохи піднімається */
+  @media (hover: hover) {
+    .item:hover :is(.number, .item-title) {
+      color: var(--color-link);
+    }
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .item {
+      transition: translate 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .number,
+    .item-title {
+      transition: color 0.3s;
+    }
+
+    .item:hover {
+      translate: 0 calc(-1 * var(--space-2xs));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .features {
+      max-width: calc(var(--container-width) + 2 * var(--container-padding));
+      margin-inline: auto;
+      padding: var(--space-section) var(--container-padding) 0;
+    }
+
+    .top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .title {
+      white-space: pre;
+    }
+
+    /* 673 із 1320px сітки */
+    .image {
+      flex: none;
+      width: 50.98%;
+      aspect-ratio: auto;
+      border-radius: var(--radius-md);
+    }
+
+    .list {
+      grid-template-columns: repeat(4, 1fr);
+      margin-top: calc(var(--space-2xl) - var(--space-sm));
+    }
+
+    .item {
+      gap: var(--space-xs);
+    }
+
+    .item-title {
+      line-height: var(--leading-title);
+    }
+  }
+</style>
+
+<script>
+  import { reveal, revealImage, revealText, revealTitle } from '../../scripts/reveal';
+
+  revealTitle('.features .title');
+  revealImage('.features .image');
+  reveal('.features .item', { cards: true });
+  revealText('.features .text');
+</script>

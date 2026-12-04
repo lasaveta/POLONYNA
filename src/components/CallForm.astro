@@ -1,0 +1,193 @@
+---
+import Button from './Button.astro';
+import form from '../content/form';
+
+interface Props {
+  theme?: 'light' | 'dark';
+  submit?: string;
+  hints?: { name: string; phone: string };
+}
+
+const { theme = 'light', submit = form.submit, hints } = Astro.props;
+
+const fields = [
+  { name: 'name', type: 'text', autocomplete: 'name', hint: hints?.name, ...form.name },
+  { name: 'phone', type: 'tel', autocomplete: 'tel', hint: hints?.phone, ...form.phone },
+] as const;
+---
+
+<form class:list={['call-form', { 'on-dark': theme === 'dark' }]} method="post" novalidate data-success={form.success}>
+  <slot />
+  <div class="fields">
+    {
+      fields.map(({ name, type, autocomplete, label, error, hint }) => (
+        <div class="field">
+          <input
+            class="input"
+            name={name}
+            type={type}
+            autocomplete={autocomplete}
+            placeholder={label}
+            aria-label={label}
+            data-error={error}
+            data-hint={hint}
+          />
+          <span class="message" role="alert" />
+        </div>
+      ))
+    }
+  </div>
+  <Button type="submit" variant="dark" arrow>{submit}</Button>
+</form>
+
+<style>
+  .call-form {
+    --line: var(--color-text);
+    --placeholder: var(--color-gray-1);
+    --value: var(--color-accent);
+    --button-ready: var(--color-accent);
+
+    display: grid;
+    gap: var(--space-lg);
+  }
+
+  /* Форма на темному фоні */
+  .on-dark {
+    --line: var(--color-bg);
+    --placeholder: var(--color-gray-2);
+    --value: var(--color-bg);
+    --button-ready: var(--color-text);
+  }
+
+  .on-dark :global(.button:hover) {
+    background: var(--color-gray-1);
+  }
+
+  .fields {
+    display: grid;
+    gap: calc(var(--space-xs) + var(--space-2xs));
+  }
+
+  .input {
+    width: 100%;
+    padding: calc(1.5 * var(--space-2xs)) calc(0.75 * var(--space-md));
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+    color: var(--color-gray-2);
+  }
+
+  .input::placeholder {
+    color: var(--placeholder);
+    opacity: 1;
+  }
+
+  .input[data-state='valid'] {
+    color: var(--value);
+  }
+
+  .input[data-state='error'] {
+    border-color: var(--color-error);
+  }
+
+  .input[data-state='error'],
+  .input[data-state='error']::placeholder {
+    color: var(--color-error);
+  }
+
+  /* Текст помилки — лише для програм читання з екрана */
+  .message {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .call-form[data-state='error'] :global(.button) {
+    background: var(--color-gray-1);
+  }
+
+  .call-form[data-state='valid'] :global(.button) {
+    background: var(--button-ready);
+  }
+
+  .call-form[data-state='valid'] :global(.button:hover) {
+    background: var(--color-gray-1);
+  }
+
+  @media (min-width: 1024px) {
+    .call-form {
+      gap: calc(var(--space-xl) + var(--space-2xs));
+    }
+
+    .on-dark {
+      gap: calc(4 * var(--space-xs));
+    }
+
+    .fields {
+      gap: var(--space-md);
+    }
+
+    .input {
+      padding: var(--space-sm) calc(var(--space-md) + var(--space-2xs));
+    }
+  }
+</style>
+
+<script>
+  const rules: Record<string, (value: string) => boolean> = {
+    name: (value) => value.trim().length > 3,
+    phone: (value) => value.replace(/\D/g, '').length === 12,
+  };
+
+  document.querySelectorAll<HTMLFormElement>('.call-form').forEach((form) => {
+    const inputs = [...form.querySelectorAll<HTMLInputElement>('.input')];
+    const labels = inputs.map((input) => input.placeholder);
+    const isValid = (input: HTMLInputElement) => rules[input.name](input.value);
+
+    function setState(input: HTMLInputElement, state: '' | 'valid' | 'error') {
+      input.dataset.state = state;
+      input.setAttribute('aria-invalid', String(state === 'error'));
+      input.placeholder =
+        (state === 'error' && input.dataset.hint) || labels[inputs.indexOf(input)];
+      input.nextElementSibling!.textContent = state === 'error' ? input.dataset.error! : '';
+
+      if (inputs.some((item) => item.dataset.state === 'error')) form.dataset.state = 'error';
+      else form.dataset.state = inputs.every(isValid) ? 'valid' : '';
+    }
+
+    inputs.forEach((input) => {
+      input.addEventListener('input', () => {
+        if (input.name === 'phone') {
+          const clean = input.value.replace(/[^\d+\s()-]/g, '');
+          if (clean !== input.value) input.value = clean;
+        }
+        setState(input, isValid(input) ? 'valid' : '');
+      });
+
+      // Помилку показуємо, коли людина пішла з поля, а не під час набору
+      input.addEventListener('blur', () => {
+        if (input.value && !isValid(input)) setState(input, 'error');
+      });
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      const invalid = inputs.filter((input) => !isValid(input));
+      invalid.forEach((input) => setState(input, 'error'));
+      if (invalid.length) {
+        invalid[0].focus();
+        return;
+      }
+
+      // TODO: надіслати new FormData(form) туди, куди мають приходити заявки
+      form.reset();
+      inputs.forEach((input) => setState(input, ''));
+      form.closest('dialog')?.close();
+      location.assign(form.dataset.success!);
+    });
+  });
+</script>

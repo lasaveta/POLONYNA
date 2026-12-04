@@ -1,0 +1,107 @@
+---
+import ArrowButton from '../ArrowButton.astro';
+import HouseCard from '../HouseCard.astro';
+import houses from '../../content/houses';
+---
+
+<section class="houses" id="houses">
+  <div class="list">
+    {houses.items.map((house) => <HouseCard house={house} />)}
+  </div>
+
+  <div class="controls">
+    <ArrowButton direction="prev" label={houses.labels.prev} />
+    <ArrowButton direction="next" label={houses.labels.next} />
+  </div>
+</section>
+
+<style>
+  .houses {
+    padding: var(--space-section) var(--container-padding) 0;
+  }
+
+  .list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-section);
+  }
+
+  /* На мобільному видно один будинок. Картки лежать одна на одній, тож стрілки не стрибають */
+  .houses[data-carousel] :global([data-house]) {
+    grid-area: 1 / 1;
+  }
+
+  .houses[data-carousel] :global([data-house]:not([data-current])) {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .controls {
+    display: none;
+    justify-content: center;
+    gap: calc(2 * var(--space-xs));
+    margin-top: var(--space-md);
+  }
+
+  .houses[data-carousel] .controls {
+    display: flex;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .houses :global([data-house]) {
+      transition:
+        opacity 0.4s,
+        visibility 0.4s;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .houses {
+      max-width: calc(var(--container-width) + 2 * var(--container-padding));
+      margin-inline: auto;
+    }
+
+    .list {
+      gap: calc(var(--space-2xl) + var(--space-xl));
+    }
+
+    .houses[data-carousel] :global([data-house]) {
+      grid-area: auto;
+    }
+
+    .houses[data-carousel] :global([data-house]:not([data-current])) {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .houses[data-carousel] .controls {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { reveal, revealText } from '../../scripts/reveal';
+
+  // Гортання будинків на мобільному; на десктопі всі картки видно одразу
+  const root = document.querySelector<HTMLElement>('.houses')!;
+  const houses = [...root.querySelectorAll<HTMLElement>('[data-house]')];
+  let current = 0;
+
+  function show(index: number) {
+    houses[current].dispatchEvent(new Event('house:leave'));
+    current = (index + houses.length) % houses.length;
+    houses.forEach((house, i) => house.toggleAttribute('data-current', i === current));
+  }
+
+  show(0);
+  root.dataset.carousel = '';
+
+  root.querySelectorAll<HTMLButtonElement>('.controls [data-direction]').forEach((button) => {
+    button.addEventListener('click', () => show(current + (button.dataset.direction === 'next' ? 1 : -1)));
+  });
+
+  // Прозорістю самих карток керує гортання, тому з'являється лише опис, а фото видно одразу
+  reveal('.houses [data-house] .info, .houses > .controls');
+  revealText('.houses [data-house] .text');
+</script>

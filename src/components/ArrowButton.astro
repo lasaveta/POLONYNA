@@ -1,0 +1,55 @@
+---
+interface Props {
+  direction: 'prev' | 'next';
+  label: string;
+}
+
+const { direction, label } = Astro.props;
+---
+
+<button class:list={['arrow', 'press', direction]} type="button" aria-label={label} data-direction={direction}>
+  <svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+    <path d="M28 1 2 15l26 14" />
+  </svg>
+</button>
+
+<style>
+  .arrow {
+    display: grid;
+    padding: calc(var(--space-md) * 0.625);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--color-bg);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .arrow:active {
+    background: var(--color-gray-2);
+  }
+
+  @media (hover: hover) {
+    .arrow:hover {
+      background: var(--color-gray-2);
+    }
+  }
+
+  .arrow svg {
+    width: calc(var(--space-md) * 0.75);
+    height: auto;
+  }
+
+  .next svg {
+    transform: scaleX(-1);
+  }
+
+  @media (min-width: 1024px) {
+    .arrow {
+      padding: var(--space-md);
+    }
+
+    .arrow svg {
+      width: auto;
+    }
+  }
+</style>

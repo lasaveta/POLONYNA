@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MobileMenu from '../components/MobileMenu.astro';
+import NotFound from '../components/sections/NotFound.astro';
+import notFound from '../content/notFound';
+---
+
+<BaseLayout {...notFound.meta} noindex>
+  <main>
+    <NotFound />
+  </main>
+
+  <MobileMenu />
+</BaseLayout>

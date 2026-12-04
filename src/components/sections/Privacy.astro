@@ -1,0 +1,124 @@
+---
+import Button from '../Button.astro';
+import CopyLink from '../CopyLink.astro';
+import contacts from '../../content/contacts';
+import privacy from '../../content/privacy';
+---
+
+<article class="privacy">
+  <div class="block">
+    <h1 class="title" data-enter="title">{privacy.title}</h1>
+    <p class="updated" data-enter="text">{privacy.updated}</p>
+    <p class="intro" data-enter="text">{privacy.intro}</p>
+  </div>
+
+  {
+    privacy.sections.map(({ title, text, list, after }) => (
+      <section class="block">
+        <h2 class="subtitle">{title}</h2>
+        {text.map((paragraph) => <p>{paragraph}</p>)}
+        {list && (
+          <ul class="list">
+            {list.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        )}
+        {after && <p>{after}</p>}
+      </section>
+    ))
+  }
+
+  <section class="block">
+    <h2 class="subtitle">{privacy.contacts.title}</h2>
+    <p>{privacy.contacts.text}</p>
+    <CopyLink class="contact" {...contacts.phone} />
+    <CopyLink class="contact" {...contacts.email} />
+  </section>
+
+  <div class="back">
+    <Button href="/" variant="dark" arrow>{privacy.back}</Button>
+  </div>
+</article>
+
+<style>
+  .privacy {
+    display: grid;
+    gap: calc(var(--space-md) + var(--space-sm));
+    padding: var(--space-section) var(--container-padding) 0;
+  }
+
+  .block {
+    display: grid;
+    gap: var(--space-xs);
+    justify-items: start;
+    max-width: calc(var(--container-width) * 2 / 3);
+  }
+
+  .title {
+    color: var(--color-accent);
+    font-family: var(--font-heading);
+    font-size: var(--text-h2);
+    font-style: italic;
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-heading);
+    text-transform: uppercase;
+  }
+
+  .updated {
+    color: var(--color-gray-1);
+  }
+
+  .subtitle {
+    color: var(--color-accent);
+    font-size: var(--text-title-lg);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-title);
+  }
+
+  .list {
+    padding-left: var(--space-md);
+  }
+
+  .contact {
+    text-decoration: underline;
+  }
+
+  /* Черга появи: заголовок, дата, вступ, далі розділи, які видно одразу */
+  .updated {
+    --enter-delay: 1.5s;
+  }
+
+  .intro {
+    --enter-delay: 1.6s;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .block:nth-child(n + 2):nth-child(-n + 4) {
+      animation: enter-block 0.6s ease-out 1.8s backwards;
+    }
+  }
+
+  .back {
+    width: calc(var(--container-width) * 259 / 1320);
+    max-width: 100%;
+  }
+
+  @media (min-width: 1024px) {
+    .privacy {
+      gap: var(--space-xl);
+      max-width: calc(var(--container-width) + 2 * var(--container-padding));
+      margin-inline: auto;
+    }
+  }
+</style>
+
+<script>
+  import { playEntrance, reveal, revealText, revealTitle } from '../../scripts/reveal';
+
+  playEntrance();
+  revealTitle('article.privacy .subtitle');
+  revealText('article.privacy section p, article.privacy .list li');
+  reveal('article.privacy .contact, article.privacy .back');
+</script>

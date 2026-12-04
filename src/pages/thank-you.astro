@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MobileMenu from '../components/MobileMenu.astro';
+import Thanks from '../components/sections/Thanks.astro';
+import thanks from '../content/thanks';
+---
+
+<BaseLayout {...thanks.meta} noindex>
+  <main>
+    <Thanks />
+  </main>
+
+  <MobileMenu />
+</BaseLayout>

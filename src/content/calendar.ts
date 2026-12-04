@@ -1,0 +1,23 @@
+export default {
+  title: 'Choose your dates',
+  close: 'Close calendar',
+  prev: 'Previous month',
+  next: 'Next month',
+  save: 'Save',
+  booked: 'booked',
+  weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+  months: [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ],
+};

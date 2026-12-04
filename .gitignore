@@ -1,0 +1,18 @@
+# залежності
+node_modules/
+
+# збірка й кеш Astro
+dist/
+.astro/
+
+# змінні середовища
+.env
+.env.*
+!.env.example
+
+# логи
+*.log
+
+# системні файли
+.DS_Store
+Thumbs.db

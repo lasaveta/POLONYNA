@@ -1,0 +1,280 @@
+---
+import Button from './Button.astro';
+import Modal from './Modal.astro';
+import calendar from '../content/calendar';
+---
+
+<Modal
+  id="calendar"
+  aria-label={calendar.title}
+  data-months={JSON.stringify(calendar.months)}
+  data-booked-label={calendar.booked}
+>
+  <div class="calendar">
+    <div class="panel">
+      <button class="close" type="button" aria-label={calendar.close} data-close>
+        <svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true">
+          <path d="m1 1 15 15M16 1 1 16" />
+        </svg>
+      </button>
+
+      <div class="header">
+        <button class="month-button" type="button" aria-label={calendar.prev} data-month="-1">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path d="M10 3.5 5.5 8l4.5 4.5" />
+          </svg>
+        </button>
+        <p class="month" aria-live="polite"></p>
+        <button class="month-button" type="button" aria-label={calendar.next} data-month="1">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path d="M6 3.5 10.5 8 6 12.5" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="grid weekdays" aria-hidden="true">
+        {calendar.weekdays.map((day) => <span>{day}</span>)}
+      </div>
+
+      <div class="grid">
+        {Array.from({ length: 31 }, (_, i) => <button class="day" type="button">{i + 1}</button>)}
+      </div>
+    </div>
+
+    <Button arrow disabled data-save>{calendar.save}</Button>
+  </div>
+</Modal>
+
+<style>
+  .calendar {
+    --cell: calc(var(--space-md) + var(--space-sm));
+    --rows: 5;
+
+    display: grid;
+    gap: calc(var(--space-xs) + var(--space-2xs));
+    /* Місце під 6 тижнів, щоб стрілки не стрибали, коли місяць довший чи коротший */
+    margin-bottom: calc((6 - var(--rows)) * (var(--cell) + var(--space-xs)));
+  }
+
+  .panel {
+    position: relative;
+    display: grid;
+    gap: var(--space-md);
+    padding: calc(var(--space-md) + var(--space-lg)) var(--space-lg) var(--space-lg);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    color: var(--color-accent);
+  }
+
+  .close {
+    position: absolute;
+    top: var(--space-sm);
+    right: var(--space-md);
+    display: grid;
+    padding: var(--space-xs);
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .close:hover {
+    color: var(--color-gray-1);
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .month {
+    font-size: var(--text-calendar-lg);
+  }
+
+  .month-button {
+    display: grid;
+    place-items: center;
+    width: var(--cell);
+    height: var(--cell);
+    border: 0;
+    background: none;
+    color: var(--color-gray-2);
+    cursor: pointer;
+  }
+
+  .month-button:hover {
+    color: var(--color-accent);
+  }
+
+  .month-button:disabled {
+    visibility: hidden;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(7, var(--cell));
+    gap: var(--space-xs);
+  }
+
+  .weekdays {
+    color: var(--color-gray-2);
+    font-size: var(--text-calendar-sm);
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .day {
+    height: var(--cell);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
+    font-size: var(--text-calendar);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+  }
+
+  .day[hidden] {
+    display: none;
+  }
+
+  .day:hover {
+    box-shadow: inset 0 0 0 1px var(--color-accent);
+  }
+
+  /* Минулі дні */
+  .day:disabled {
+    box-shadow: none;
+    color: var(--color-gray-2);
+    cursor: not-allowed;
+  }
+
+  .day[data-state='booked'] {
+    background: var(--color-gray-2);
+    color: var(--color-gray-1);
+  }
+
+  .day[data-state='today'],
+  .day[data-state='selected'] {
+    background: var(--color-accent);
+    color: var(--color-bg);
+    font-size: var(--text-calendar-lg);
+  }
+
+  .day[data-state='today'] {
+    font-weight: var(--weight-regular);
+  }
+
+  .day[data-state='between'] {
+    background: color-mix(in srgb, var(--color-accent) 73%, transparent);
+    color: var(--color-bg);
+  }
+</style>
+
+<script>
+  // Дати — рядки «2026-12-19»: їх можна порівнювати напряму, без часових поясів.
+  // Обраний період зберігається на картці будинку: data-check-in і data-check-out.
+  const modal = document.querySelector<HTMLDialogElement>('#calendar')!;
+  const root = modal.querySelector<HTMLElement>('.calendar')!;
+  const monthLabel = modal.querySelector('.month')!;
+  const days = [...modal.querySelectorAll<HTMLButtonElement>('.day')];
+  const prevButton = modal.querySelector<HTMLButtonElement>('[data-month="-1"]')!;
+  const saveButton = modal.querySelector<HTMLButtonElement>('[data-save]')!;
+  const months: string[] = JSON.parse(modal.dataset.months!);
+
+  let house: HTMLElement;
+  let booked: { from: string; to: string }[] = [];
+  let today = '';
+  let year = 0;
+  let month = 0;
+  let checkIn = '';
+  let checkOut = '';
+
+  const toKey = (y: number, m: number, d: number) =>
+    `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+
+  const overlapsBooked = (from: string, to: string) =>
+    booked.some((range) => range.from <= to && range.to >= from);
+
+  function getState(date: string) {
+    if (overlapsBooked(date, date)) return 'booked';
+    if (date === checkIn || date === checkOut) return 'selected';
+    if (checkOut && date > checkIn && date < checkOut) return 'between';
+    if (date === today && !checkIn) return 'today';
+    return '';
+  }
+
+  function render() {
+    const offset = new Date(year, month, 1).getDay();
+    const count = new Date(year, month + 1, 0).getDate();
+
+    monthLabel.textContent = `${months[month]} ${year}`;
+    root.style.setProperty('--rows', String(Math.ceil((offset + count) / 7)));
+    prevButton.disabled = toKey(year, month, 1) <= today;
+    saveButton.disabled = !checkOut;
+
+    days.forEach((day, i) => {
+      const date = toKey(year, month, i + 1);
+      const state = getState(date);
+
+      day.hidden = i >= count;
+      day.dataset.date = date;
+      day.dataset.state = state;
+      day.disabled = state === 'booked' || date < today;
+      day.setAttribute('aria-pressed', String(state === 'selected' || state === 'between'));
+      day.setAttribute(
+        'aria-label',
+        `${months[month]} ${i + 1}, ${year}${state === 'booked' ? `, ${modal.dataset.bookedLabel}` : ''}`,
+      );
+    });
+
+    days[0].style.gridColumnStart = String(offset + 1);
+  }
+
+  function select(date: string) {
+    if (checkIn && !checkOut && date > checkIn && !overlapsBooked(checkIn, date)) {
+      checkOut = date;
+    } else {
+      // Повторний клік на єдину обрану дату знімає вибір
+      checkIn = date === checkIn && !checkOut ? '' : date;
+      checkOut = '';
+    }
+    render();
+  }
+
+  document.querySelectorAll('[data-calendar]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const now = new Date();
+
+      house = button.closest<HTMLElement>('[data-house]')!;
+      booked = JSON.parse(house.dataset.booked!);
+      today = toKey(now.getFullYear(), now.getMonth(), now.getDate());
+      checkIn = house.dataset.checkIn ?? '';
+      checkOut = house.dataset.checkOut ?? '';
+
+      // Відкриваємо місяць обраних дат, а якщо їх немає — поточний
+      const [y, m] = (checkIn || today).split('-').map(Number);
+      year = y;
+      month = m - 1;
+
+      render();
+      modal.showModal();
+    });
+  });
+
+  modal.querySelectorAll<HTMLButtonElement>('[data-month]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const date = new Date(year, month + Number(button.dataset.month), 1);
+      year = date.getFullYear();
+      month = date.getMonth();
+      render();
+    });
+  });
+
+  days.forEach((day) => day.addEventListener('click', () => select(day.dataset.date!)));
+
+  saveButton.addEventListener('click', () => {
+    house.dataset.checkIn = checkIn;
+    house.dataset.checkOut = checkOut;
+    modal.close();
+  });
+</script>

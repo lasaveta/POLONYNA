@@ -1,0 +1,104 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'button'>, 'type'> {
+  href?: string;
+  type?: 'button' | 'submit';
+  variant?: 'accent' | 'light' | 'dark';
+  arrow?: boolean;
+}
+
+const { href, type = 'button', variant = 'accent', arrow = false, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag class:list={['button', 'press', variant]} href={href} type={href ? undefined : type} {...rest}>
+  <slot />
+  {
+    arrow && (
+      <svg width="15" height="17" viewBox="0 0 15 17" fill="none" stroke="currentColor" stroke-width="0.7" stroke-linecap="round" aria-hidden="true">
+        <path d="M0.35 0.37H14.65V16.63M0.8 15.68L14.27 0.72" />
+      </svg>
+    )
+  }
+</Tag>
+
+<style>
+  .button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(1.5 * var(--space-2xs));
+    width: 100%;
+    padding: var(--space-sm);
+    border: 0;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-button);
+    cursor: pointer;
+  }
+
+  .button svg {
+    width: var(--space-xs);
+    height: auto;
+    stroke-width: 1.2;
+  }
+
+  .accent {
+    background: var(--color-accent);
+    color: var(--color-bg);
+  }
+
+  .light {
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+
+  .dark {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+
+  /* На телефоні колір міняється лише під пальцем, а не лишається після натискання */
+  .accent:active {
+    background: var(--color-gray-1);
+  }
+
+  .light:active {
+    background: var(--color-gray-2);
+  }
+
+  .dark:active {
+    background: var(--color-accent);
+  }
+
+  @media (hover: hover) {
+    .accent:hover {
+      background: var(--color-gray-1);
+    }
+
+    .light:hover {
+      background: var(--color-gray-2);
+    }
+
+    .dark:hover {
+      background: var(--color-accent);
+    }
+  }
+
+  .button:disabled {
+    background: var(--color-gray-2);
+    color: var(--color-text);
+    cursor: not-allowed;
+  }
+
+  @media (min-width: 1024px) {
+    .button {
+      gap: var(--space-sm);
+    }
+
+    .button svg {
+      width: auto;
+      stroke-width: 0.7;
+    }
+  }
+</style>

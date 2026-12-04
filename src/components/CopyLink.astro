@@ -1,0 +1,55 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import contacts from '../content/contacts';
+
+interface Props extends HTMLAttributes<'a'> {
+  text: string;
+}
+
+const { text, class: className, ...rest } = Astro.props;
+---
+
+<a class:list={['copy', className]} data-copy={text} data-copied={contacts.copied} {...rest}>
+  <span class="text">{text}</span>
+  <span class="message" role="status"></span>
+</a>
+
+<style>
+  .copy {
+    position: relative;
+    white-space: nowrap;
+  }
+
+  /* «Copied» на мить стає на місце тексту */
+  .message {
+    position: absolute;
+    inset: 0;
+  }
+
+  .copy:has(.message:not(:empty)) .text {
+    opacity: 0;
+  }
+</style>
+
+<script>
+  // Клік копіює текст. Без JS або доступу до буфера працює звичайне посилання
+  document.querySelectorAll<HTMLAnchorElement>('[data-copy]').forEach((link) => {
+    const message = link.querySelector('[role="status"]')!;
+    let timer: ReturnType<typeof setTimeout>;
+
+    link.addEventListener('click', async (event) => {
+      event.preventDefault();
+
+      try {
+        await navigator.clipboard.writeText(link.dataset.copy!);
+      } catch {
+        location.href = link.href;
+        return;
+      }
+
+      message.textContent = link.dataset.copied!;
+      clearTimeout(timer);
+      timer = setTimeout(() => (message.textContent = ''), 1500);
+    });
+  });
+</script>

@@ -1,0 +1,122 @@
+---
+import { Image } from 'astro:assets';
+import about from '../../content/about';
+---
+
+<section class="about" id="about">
+  <div class="intro">
+    <h2 class="title">{about.title}</h2>
+    <p class="text">{about.intro}</p>
+  </div>
+
+  <Image class="photo house" src={about.house.src} alt={about.house.alt} quality="high" />
+
+  <div class="aside">
+    <Image class="photo valley" src={about.valley.src} alt={about.valley.alt} quality="high" />
+    <p class="note">{about.note}</p>
+  </div>
+</section>
+
+<style>
+  .about {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md) calc(1.5 * var(--space-2xs));
+    padding: var(--space-section) var(--container-padding) 0;
+  }
+
+  .intro {
+    display: grid;
+    gap: calc(1.5 * var(--space-2xs));
+    grid-column: 1 / -1;
+  }
+
+  .title {
+    color: var(--color-accent);
+    font-family: var(--font-heading);
+    font-size: var(--text-h2);
+    font-style: italic;
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-heading);
+    text-transform: uppercase;
+  }
+
+  .photo {
+    width: 100%;
+    border-radius: var(--radius-sm);
+  }
+
+  /* На мобільному фото й підпис стають у загальну сітку */
+  .aside {
+    display: contents;
+  }
+
+  .house {
+    grid-row: 3;
+  }
+
+  .valley {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    aspect-ratio: 353 / 145;
+    object-fit: cover;
+    object-position: bottom;
+  }
+
+  .note {
+    grid-row: 3;
+    align-self: end;
+  }
+
+  /* Сітка макета: 4 колонки по 315px з проміжком 20px */
+  @media (min-width: 1024px) {
+    .about {
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-xl) var(--space-md);
+      max-width: calc(var(--container-width) + 2 * var(--container-padding));
+      margin-inline: auto;
+      padding: var(--space-section) var(--container-padding) 0;
+    }
+
+    .intro {
+      gap: var(--space-2xs);
+      grid-column: 1 / 4;
+    }
+
+    .photo {
+      border-radius: var(--radius-md);
+    }
+
+    .text {
+      white-space: pre-line;
+    }
+
+    .house {
+      grid-column: 1 / 3;
+      grid-row: auto;
+    }
+
+    .aside {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      grid-column: 4;
+      grid-row: 1 / 3;
+    }
+
+    .valley {
+      aspect-ratio: 1151 / 720;
+      object-position: center;
+      margin-top: var(--space-xs);
+    }
+  }
+</style>
+
+<script>
+  import { revealImage, revealText, revealTitle } from '../../scripts/reveal';
+
+  revealTitle('.about .title');
+  revealText('.about .text, .about .note');
+  revealImage('.about .photo');
+</script>

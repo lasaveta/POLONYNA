@@ -1,0 +1,137 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Header from './Header.astro';
+
+// Екран із горами: сторінки «Thank you» і 404. Кнопка передається у slot
+interface Props {
+  title: string;
+  titleWidth: number;
+  text: string;
+  image: { src: ImageMetadata; alt: string };
+}
+
+const { title, titleWidth, text, image } = Astro.props;
+---
+
+<div class="scene" style={`--title-width: ${titleWidth}`}>
+  <Image class="mountains" src={image.src} alt={image.alt} quality="high" />
+
+  <Header />
+
+  <div class="content">
+    <h1 class="title" data-enter="name">{title}</h1>
+    <p class="text" data-enter="text">{text}</p>
+    <div class="back" data-enter="block">
+      <slot />
+    </div>
+  </div>
+</div>
+
+<style>
+  .scene {
+    position: relative;
+    height: 100dvh;
+    overflow: hidden auto;
+    container-type: inline-size;
+    background: var(--color-text);
+    color: var(--color-bg);
+    --link: var(--color-bg);
+  }
+
+  /* Мобільного макета немає: та сама композиція, гори внизу екрана */
+  .mountains {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    height: 65%;
+    object-fit: cover;
+  }
+
+  .content {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    padding: var(--space-2xl) var(--container-padding);
+    text-align: center;
+  }
+
+  .back {
+    width: calc(var(--container-width) * 259 / 1320);
+    max-width: 100%;
+    margin-top: calc(var(--space-md) + var(--space-sm));
+  }
+
+  /* Заголовок рівно на ширину сітки: --title-width — ширина слова в em, «POLONYNA» — 5.31 */
+  .title {
+    font-family: var(--font-logo);
+    font-size: calc(var(--text-logo) * 5.31 / var(--title-width));
+    font-weight: var(--weight-bold);
+    font-variation-settings: 'opsz' 144;
+    font-variant-numeric: lining-nums;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .text {
+    font-size: var(--text-body-lg);
+  }
+
+  .text {
+    --enter-delay: 1.7s;
+  }
+
+  .back {
+    --enter-delay: 2.1s;
+  }
+
+  /* Гори повільно піднімаються з темряви */
+  @media (prefers-reduced-motion: no-preference) {
+    .mountains {
+      animation: mountains-in 2.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+  }
+
+  @keyframes mountains-in {
+    from {
+      opacity: 0;
+      transform: translateY(6%);
+    }
+  }
+
+  /* Відсотки — координати шарів у фреймі 1440×900 */
+  @media (min-width: 1024px) {
+    .scene {
+      overflow: hidden;
+    }
+
+    .mountains {
+      inset: 25.8% auto auto -7.1%;
+      width: 116.1%;
+      height: auto;
+      max-width: none;
+    }
+
+    .content {
+      position: absolute;
+      top: 23.3%;
+      left: 0;
+      width: 100%;
+      padding: 0;
+    }
+
+    .text {
+      margin-top: calc(-1 * var(--space-md));
+    }
+
+    .back {
+      margin-top: calc(var(--space-2xl) - var(--space-sm));
+    }
+  }
+</style>
+
+<script>
+  import { playEntrance } from '../scripts/reveal';
+
+  playEntrance();
+</script>

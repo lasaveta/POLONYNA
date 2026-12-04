@@ -1,0 +1,14 @@
+---
+import Button from '../Button.astro';
+import Scene from '../Scene.astro';
+import notFound from '../../content/notFound';
+---
+
+<Scene
+  title={notFound.title}
+  titleWidth={notFound.titleWidth}
+  text={notFound.text}
+  image={notFound.image}
+>
+  <Button href="/" variant="light" arrow>{notFound.back}</Button>
+</Scene>

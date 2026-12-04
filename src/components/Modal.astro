@@ -1,0 +1,74 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'dialog'>;
+
+const { class: className, ...rest } = Astro.props;
+---
+
+<dialog class:list={['modal', className]} {...rest}>
+  <slot />
+</dialog>
+
+<style>
+  .modal {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    border: 0;
+    background: color-mix(in srgb, var(--color-text) 70%, transparent);
+    backdrop-filter: blur(var(--space-2xs));
+    color: var(--color-bg);
+    opacity: 0;
+  }
+
+  .modal[open] {
+    display: grid;
+    place-items: center;
+    opacity: 1;
+  }
+
+  .modal::backdrop {
+    background: none;
+  }
+
+  /* Сторінка не прокручується під відкритим вікном */
+  :global(html:has(.modal[open])) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .modal {
+      transition:
+        opacity 0.3s,
+        display 0.3s allow-discrete,
+        overlay 0.3s allow-discrete;
+    }
+
+    @starting-style {
+      .modal[open] {
+        opacity: 0;
+      }
+    }
+  }
+</style>
+
+<script>
+  // Закриває клік повз вміст або елемент з data-close; Esc працює сам
+  document.querySelectorAll<HTMLDialogElement>('.modal').forEach((modal) => {
+    // Якщо почати виділяти текст у полі й відпустити мишку за вікном, воно не закриється
+    let pressedOutside = true;
+    modal.addEventListener('pointerdown', (event) => {
+      pressedOutside = event.target === modal;
+    });
+
+    modal.addEventListener('click', (event) => {
+      const target = event.target as Element;
+      if ((target === modal && pressedOutside) || target.closest('[data-close]')) modal.close();
+    });
+  });
+</script>

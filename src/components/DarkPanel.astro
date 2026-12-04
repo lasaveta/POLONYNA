@@ -1,0 +1,19 @@
+<div class="panel">
+  <slot />
+</div>
+
+<style>
+  .panel {
+    margin-top: var(--space-section);
+    padding-bottom: var(--space-section);
+    border-radius: calc(var(--radius-pill) * 0.8);
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+
+  @media (min-width: 1024px) {
+    .panel {
+      border-radius: var(--radius-pill);
+    }
+  }
+</style>

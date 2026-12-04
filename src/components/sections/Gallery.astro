@@ -1,0 +1,257 @@
+---
+import { Image } from 'astro:assets';
+import ArrowButton from '../ArrowButton.astro';
+import gallery from '../../content/gallery';
+---
+
+<section class="gallery" id="views">
+  <h2 class="title">{gallery.title}</h2>
+
+  <ul class="track">
+    {
+      gallery.photos.map((photo, i) => (
+        <li class="photo" data-slot={i}>
+          <button class="open" type="button" aria-haspopup="dialog" data-lightbox>
+            <Image
+              class="image"
+              src={photo.src}
+              alt={photo.alt}
+              width={852}
+              quality="high"
+              style={`object-position: ${photo.position}`}
+            />
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="controls">
+    <ArrowButton direction="prev" label={gallery.prev} />
+    <ArrowButton direction="next" label={gallery.next} />
+  </div>
+</section>
+
+<style>
+  .gallery {
+    padding: var(--space-section) var(--container-padding) 0;
+  }
+
+  /* Перший рядок у макеті трохи виходить за сітку */
+  .title {
+    margin-right: calc(-1 * var(--space-sm));
+    font-family: var(--font-heading);
+    font-size: var(--text-h2);
+    font-style: italic;
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-heading);
+    text-transform: uppercase;
+    white-space: pre-line;
+  }
+
+  /* Велике фото 280×395, бокові 244×320; на вузьких екранах зменшуються пропорційно */
+  .track {
+    --width: min(71.25vw, calc(var(--container-width) * 280 / 1320));
+    --side: calc(var(--width) * 244 / 280);
+    --center: calc(50% - var(--width) / 2);
+
+    position: relative;
+    height: calc(var(--width) * 395 / 280);
+    margin: var(--space-md) calc(-1 * var(--container-padding)) 0;
+    overflow-x: clip;
+    list-style: none;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .photo {
+    position: absolute;
+    inset-block: 0;
+    width: var(--side);
+    height: calc(var(--width) * 320 / 280);
+    margin-block: auto;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+  }
+
+  .photo[data-slot='0'] {
+    left: calc(var(--center) - 2 * (var(--side) + var(--space-md)));
+  }
+
+  .photo[data-slot='1'] {
+    left: calc(var(--center) - var(--side) - var(--space-md));
+  }
+
+  .photo[data-slot='2'] {
+    left: var(--center);
+    width: var(--width);
+    height: 100%;
+  }
+
+  .photo[data-slot='3'] {
+    left: calc(var(--center) + var(--width) + var(--space-md));
+  }
+
+  .photo[data-slot='4'] {
+    left: calc(var(--center) + var(--width) + var(--side) + 2 * var(--space-md));
+  }
+
+  .open {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+  }
+
+  .open:focus-visible {
+    outline-offset: calc(-1 * var(--space-2xs));
+  }
+
+  .image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: calc(2 * var(--space-xs));
+    margin-top: var(--space-md);
+  }
+
+  @media (min-width: 1024px) {
+    .gallery {
+      max-width: calc(var(--container-width) + 2 * var(--container-padding));
+      margin-inline: auto;
+      padding: var(--space-section) var(--container-padding) 0;
+    }
+
+    .title {
+      margin-right: 0;
+    }
+
+    .track {
+      aspect-ratio: 1320 / 600;
+      height: auto;
+      margin: calc(var(--space-xl) + var(--space-md)) 0 0;
+      overflow: visible;
+    }
+
+    .photo {
+      border-radius: var(--radius-md);
+    }
+
+    .controls {
+      justify-content: flex-end;
+      gap: var(--space-lg);
+      margin-top: 0;
+    }
+
+    /* Місця фото: координати з макета відносно сітки 1320×600 */
+    .photo[data-slot='0'] {
+      left: 0;
+      width: calc(203 / 1320 * 100%);
+      height: calc(200 / 600 * 100%);
+    }
+
+    .photo[data-slot='1'] {
+      left: calc(223 / 1320 * 100%);
+      width: calc(204 / 1320 * 100%);
+      height: calc(400 / 600 * 100%);
+    }
+
+    .photo[data-slot='2'] {
+      left: calc(447 / 1320 * 100%);
+      width: calc(426 / 1320 * 100%);
+      height: 100%;
+    }
+
+    .photo[data-slot='3'] {
+      left: calc(893 / 1320 * 100%);
+      width: calc(204 / 1320 * 100%);
+      height: calc(400 / 600 * 100%);
+    }
+
+    .photo[data-slot='4'] {
+      left: calc(1117 / 1320 * 100%);
+      width: calc(203 / 1320 * 100%);
+      height: calc(200 / 600 * 100%);
+    }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { reveal, revealImage, revealTitle } from '../../scripts/reveal';
+  import { onSwipe } from '../../scripts/swipe';
+
+  const DURATION = 0.7;
+  const root = document.querySelector<HTMLElement>('.gallery')!;
+  const photos = gsap.utils.toArray<HTMLElement>('.photo', root);
+
+  let animated = false;
+  let timeline: gsap.core.Timeline | undefined;
+
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    animated = true;
+    return () => {
+      animated = false;
+      timeline?.progress(1);
+    };
+  });
+
+  function move(step: 1 | -1) {
+    // Швидкі кліки: завершуємо поточний рух і одразу починаємо наступний
+    timeline?.progress(1);
+
+    const before = photos.map((el) => ({
+      slot: Number(el.dataset.slot),
+      left: el.offsetLeft,
+      width: el.offsetWidth,
+      height: el.offsetHeight,
+    }));
+
+    photos.forEach((el, i) => {
+      el.dataset.slot = String(gsap.utils.wrap(0, photos.length, before[i].slot - step));
+    });
+
+    if (!animated) return;
+
+    timeline = gsap.timeline({ defaults: { duration: DURATION, ease: 'power2.inOut' } });
+
+    photos.forEach((el, i) => {
+      const { slot, left, width, height } = before[i];
+      const wrapped = Math.abs(Number(el.dataset.slot) - slot) > 1;
+
+      if (!wrapped) {
+        timeline!.from(el, { left, width, height, clearProps: 'left,width,height' }, 0);
+        return;
+      }
+
+      // Крайнє фото зникає з одного боку і з'являється з іншого
+      gsap.set(el, { left });
+      timeline!
+        .to(el, { autoAlpha: 0, scale: 0.8, duration: DURATION / 2, ease: 'power2.in' }, 0)
+        .set(el, { clearProps: 'left' }, DURATION / 2)
+        .to(
+          el,
+          { autoAlpha: 1, scale: 1, duration: DURATION / 2, ease: 'power2.out', clearProps: 'all' },
+          DURATION / 2,
+        );
+    });
+  }
+
+  root.querySelectorAll<HTMLButtonElement>('[data-direction]').forEach((button) => {
+    button.addEventListener('click', () => move(button.dataset.direction === 'next' ? 1 : -1));
+  });
+
+  onSwipe(root.querySelector<HTMLElement>('.track')!, move);
+
+  revealTitle('#views .title');
+  reveal('#views .controls');
+  reveal('#views .photo', { cards: true, trigger: '#views .track' });
+  revealImage('#views .image', { inner: true, trigger: '#views .track' });
+</script>

@@ -1,0 +1,91 @@
+/* Токени з Figma. База — mobile (393px), нижче — desktop (1440px). */
+:root {
+  /* Кольори */
+  --color-bg: #eaeaea;
+  --color-accent: #1e3329;
+  --color-text: #121212;
+  --color-gray-1: #575757;
+  --color-gray-2: #9e9e9e;
+  --color-error: #ef3c3c;
+  --color-link: #0f5c2e; /* натиснутий пункт меню; основний зелений майже не відрізнити від чорного */
+  --color-sun: #ffe7a6; /* сонце на першому екрані, у макеті немає */
+  --color-sunrise: #ff9a5c;
+  --color-sunset: #ff8426;
+
+  /* Шрифти */
+  --font-body: 'Manrope Variable', sans-serif;
+  --font-heading: 'Urbanist Variable', sans-serif;
+  --font-logo: 'Fraunces Variable', serif;
+
+  --weight-regular: 400;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Розміри тексту */
+  /* Fraunces Bold: «POLONYNA» рівно на ширину сітки (5.31 — ширина слова в em).
+     Батьківський блок має мати container-type: inline-size */
+  --text-logo: calc(min(100cqi - 2 * var(--container-padding), var(--container-width)) / 5.31);
+  /* Urbanist SemiBold Italic, uppercase. На вузьких екранах менший, щоб рядки переносились, як у макеті 393px */
+  --text-h2: min(2rem, calc((100vw - 2 * var(--container-padding)) / 11.03));
+  --text-h3: 2rem; /* заголовок форми; mobile у макеті немає, взято з h2 */
+  --text-price: 1.625rem; /* Urbanist Bold Italic */
+  --text-number: 1.25rem; /* Urbanist Regular */
+  --text-title-lg: 0.875rem; /* Manrope SemiBold */
+  --text-title: 0.875rem; /* Manrope SemiBold */
+  --text-body-lg: 0.75rem; /* Manrope Regular */
+  --text-body: 0.75rem; /* Manrope Regular / Bold */
+  --text-body-sm: 0.75rem; /* Manrope Regular */
+  --text-button: 0.875rem; /* Manrope Regular */
+  --text-nav: 0.875rem; /* Manrope Regular: меню й контакти у футері */
+  --text-footer-title: 1rem; /* Manrope: заголовки колонок у футері */
+  --text-calendar-lg: 1.125rem; /* місяць, обрані дати */
+  --text-calendar: 1rem; /* дати */
+  --text-calendar-sm: 0.75rem; /* дні тижня */
+
+  --leading-h2: 1.08;
+  --leading-title: 1.25;
+  --leading-price: 1;
+  --leading-body: normal;
+  --tracking-heading: -0.03em;
+
+  /* Відступи */
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.625rem;
+  --space-md: 1.25rem;
+  --space-lg: 1.625rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 5rem;
+
+  --space-section: 3.75rem;
+  --container-padding: 1.25rem;
+  --container-width: 82.5rem;
+
+  /* Радіуси */
+  --radius-sm: 0.5rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.625rem;
+  --radius-pill: 3.125rem;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --text-h2: 4.375rem;
+    --text-h3: 3rem;
+    --text-price: 3rem;
+    --text-number: 2.25rem;
+    --text-title-lg: 1.75rem;
+    --text-title: 1.5rem;
+    --text-body-lg: 1.5rem;
+    --text-body: 1.25rem;
+    --text-body-sm: 1.125rem;
+    --text-button: 1.25rem;
+    --text-nav: 1.125rem;
+    --text-footer-title: 1.5rem;
+
+    --leading-h2: 1.07;
+
+    --space-section: 8.75rem;
+    --container-padding: 3.75rem;
+  }
+}

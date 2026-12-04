@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/sections/Hero.astro';
+import About from '../components/sections/About.astro';
+import Features from '../components/sections/Features.astro';
+import DarkPanel from '../components/DarkPanel.astro';
+import Gallery from '../components/sections/Gallery.astro';
+import Houses from '../components/sections/Houses.astro';
+import Faq from '../components/sections/Faq.astro';
+import Contact from '../components/sections/Contact.astro';
+import Footer from '../components/sections/Footer.astro';
+import Lightbox from '../components/Lightbox.astro';
+import Calendar from '../components/Calendar.astro';
+import MobileMenu from '../components/MobileMenu.astro';
+import ReserveForm from '../components/ReserveForm.astro';
+---
+
+<BaseLayout>
+  <main>
+    <Hero />
+    <About />
+    <Features />
+    <DarkPanel>
+      <Gallery />
+      <Houses />
+    </DarkPanel>
+    <Faq />
+    <Contact />
+  </main>
+  <Footer />
+
+  <Lightbox />
+  <Calendar />
+  <ReserveForm />
+  <MobileMenu />
+</BaseLayout>

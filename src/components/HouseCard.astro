@@ -1,0 +1,411 @@
+---
+import { Image } from 'astro:assets';
+import Button from './Button.astro';
+import houses from '../content/houses';
+
+interface Props {
+  house: (typeof houses.items)[number];
+}
+
+const { house } = Astro.props;
+const { labels, included } = houses;
+---
+
+<article class="house" data-house={house.name} data-booked={JSON.stringify(house.booked)}>
+  <div class="gallery">
+    <div class="photos">
+      {
+        house.photos.map((photo, i) => (
+          <button
+            class="photo"
+            type="button"
+            aria-haspopup="dialog"
+            data-lightbox
+            data-active={i === 0 ? '' : undefined}
+          >
+            <Image
+              class="image"
+              src={photo.src}
+              alt={photo.alt}
+              width={Math.min(1100, photo.src.width)}
+              quality="high"
+            />
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="bars">
+      {
+        house.photos.map((_, i) => (
+          <button
+            class="bar"
+            type="button"
+            aria-label={`${labels.showPhoto} ${i + 1}`}
+            aria-current={i === 0 ? 'true' : undefined}
+          />
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="info">
+    <div class="group">
+      <h3 class="name">{house.name}</h3>
+      <p class="text">{house.text}</p>
+    </div>
+
+    <div class="specs">
+      <div class="details">
+        <div class="details-inner">
+          <div class="group">
+            <h4 class="label">{labels.details}</h4>
+            <p class="spec">{house.details}</p>
+          </div>
+          <div class="group">
+            <h4 class="label">{labels.features}</h4>
+            <p class="spec">{house.features}</p>
+          </div>
+          <div class="group included">
+            <h4 class="label-sm">{labels.included}</h4>
+            <p class="spec">{included}</p>
+          </div>
+        </div>
+      </div>
+      <button class="toggle" type="button" hidden data-more={labels.more} data-less={labels.less}>
+        {labels.more}
+      </button>
+      <p class="price">
+        {labels.from} <span class="amount">{house.price}</span> {labels.perNight}
+      </p>
+    </div>
+
+    <div class="actions">
+      <Button aria-haspopup="dialog" data-calendar>{labels.calendar}</Button>
+      <Button variant="light" arrow aria-haspopup="dialog" data-reserve>{labels.reserve}</Button>
+    </div>
+  </div>
+</article>
+
+<style>
+  .house {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  .info,
+  .specs {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .photos {
+    position: relative;
+    aspect-ratio: 762 / 735;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .photo[data-active] {
+    opacity: 1;
+    visibility: inherit; /* у схованій картці фото теж сховане */
+  }
+
+  .photo:focus-visible {
+    outline-offset: calc(-1 * var(--space-2xs));
+  }
+
+  .image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .bars {
+    display: flex;
+    gap: var(--space-sm);
+    margin-top: calc(1.5 * var(--space-2xs));
+  }
+
+  .bar {
+    position: relative;
+    flex: 1;
+    height: calc(0.75 * var(--space-2xs));
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--color-gray-1);
+    cursor: pointer;
+  }
+
+  /* Смужка тонка, тож зона натискання більша за неї */
+  .bar::before {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--space-sm)) calc(-0.5 * var(--space-sm));
+  }
+
+  /* Крайні зони не виходять за картку, інакше на мобільному сторінка ширша за екран */
+  .bar:first-child::before {
+    left: 0;
+  }
+
+  .bar:last-child::before {
+    right: 0;
+  }
+
+  .bar:hover {
+    background: var(--color-gray-2);
+  }
+
+  .bar[aria-current] {
+    background: var(--color-bg);
+  }
+
+  .group {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  /* Розгортання опису на мобільному: висота рядка 0fr → 1fr */
+  .details {
+    display: grid;
+    grid-template-rows: 1fr;
+  }
+
+  .house[data-collapsed] .details {
+    grid-template-rows: 0fr;
+    visibility: hidden;
+  }
+
+  .details-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .details-inner .group {
+    margin-top: var(--space-md);
+  }
+
+  .details-inner .included {
+    margin-bottom: var(--space-sm);
+  }
+
+  .toggle {
+    align-self: flex-start;
+    margin: calc(-1 * var(--space-2xs)) calc(-1 * var(--space-xs)) calc(-1 * var(--space-xs));
+    padding: var(--space-xs);
+    border: 0;
+    background: none;
+    color: var(--color-gray-2);
+    font-size: var(--text-body);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .toggle:hover {
+    color: var(--color-bg);
+  }
+
+  .name {
+    font-family: var(--font-heading);
+    font-size: var(--text-h2);
+    font-style: italic;
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-heading);
+    text-transform: uppercase;
+  }
+
+  .text {
+    font-size: var(--text-body-lg);
+  }
+
+  .label {
+    font-size: var(--text-title-lg);
+    font-weight: var(--weight-semibold);
+    line-height: 1.07;
+  }
+
+  .label-sm,
+  .price {
+    font-weight: var(--weight-bold);
+  }
+
+  .spec {
+    color: var(--color-gray-2);
+  }
+
+  .price {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-2xs);
+    margin-top: auto;
+    padding-top: var(--space-md);
+  }
+
+  .amount {
+    font-family: var(--font-heading);
+    font-size: var(--text-price);
+    font-style: italic;
+    line-height: var(--leading-price);
+  }
+
+  .actions {
+    display: flex;
+    gap: var(--space-sm);
+    margin-top: var(--space-md);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .photo {
+      transition:
+        opacity 0.5s,
+        visibility 0.5s;
+    }
+
+    .details {
+      transition:
+        grid-template-rows 0.4s,
+        visibility 0.4s;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .house {
+      display: grid;
+      grid-template-columns: minmax(0, 762fr) minmax(0, 538fr);
+      gap: var(--space-md);
+    }
+
+    /* Кожна друга картка дзеркальна: фото праворуч */
+    .house:nth-of-type(even) {
+      grid-template-columns: minmax(0, 538fr) minmax(0, 762fr);
+    }
+
+    .house:nth-of-type(even) .gallery {
+      order: 1;
+    }
+
+    .photos {
+      border-radius: var(--radius-md);
+    }
+
+    .bars {
+      gap: var(--space-md);
+      margin-top: calc(var(--space-sm) + var(--space-2xs));
+    }
+
+    .bar {
+      height: calc(1.5 * var(--space-2xs));
+    }
+
+    .bar::before {
+      inset: calc(-1 * var(--space-sm));
+    }
+
+    .info {
+      gap: var(--space-xl);
+    }
+
+    .group {
+      gap: var(--space-xs);
+    }
+
+    .included {
+      gap: var(--space-2xs);
+    }
+
+    /* На десктопі опис завжди розгорнутий */
+    .house[data-collapsed] .details {
+      grid-template-rows: 1fr;
+      visibility: inherit;
+    }
+
+    .details-inner {
+      display: grid;
+      gap: var(--space-md);
+      overflow: visible;
+    }
+
+    .details-inner .group {
+      margin-block: 0;
+    }
+
+    .toggle {
+      display: none;
+    }
+
+    .price {
+      gap: var(--space-xs);
+      margin-top: 0;
+      padding-top: 0;
+    }
+
+    .actions {
+      gap: var(--space-md);
+      margin-top: 0;
+    }
+
+    /* На вужчих екранах назва зменшується, щоб вміститися в колонку */
+    .name {
+      font-size: min(var(--text-h2), 4.87vw);
+    }
+
+    .specs {
+      flex: none;
+      gap: var(--space-md);
+      margin-top: auto;
+    }
+  }
+</style>
+
+<script>
+  import { onSwipe } from '../scripts/swipe';
+
+  document.querySelectorAll<HTMLElement>('[data-house]').forEach((house) => {
+    const photos = house.querySelectorAll<HTMLElement>('.photo');
+    const bars = house.querySelectorAll('.bar');
+
+    let active = 0;
+
+    function show(index: number) {
+      active = (index + photos.length) % photos.length;
+      photos.forEach((photo, i) => photo.toggleAttribute('data-active', i === active));
+      bars.forEach((bar, i) => {
+        if (i === active) bar.setAttribute('aria-current', 'true');
+        else bar.removeAttribute('aria-current');
+      });
+    }
+
+    bars.forEach((bar, i) => bar.addEventListener('click', () => show(i)));
+    onSwipe(house.querySelector<HTMLElement>('.photos')!, (step) => show(active + step));
+
+    // «Read more» на мобільному. Без JS опис лишається розгорнутим
+    const toggle = house.querySelector<HTMLButtonElement>('.toggle')!;
+
+    function collapse(collapsed: boolean) {
+      house.toggleAttribute('data-collapsed', collapsed);
+      toggle.setAttribute('aria-expanded', String(!collapsed));
+      toggle.textContent = collapsed ? toggle.dataset.more! : toggle.dataset.less!;
+    }
+
+    toggle.hidden = false;
+    collapse(true);
+    toggle.addEventListener('click', () => collapse(!house.hasAttribute('data-collapsed')));
+    house.addEventListener('house:leave', () => collapse(true));
+  });
+</script>

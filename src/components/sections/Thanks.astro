@@ -1,0 +1,9 @@
+---
+import Button from '../Button.astro';
+import Scene from '../Scene.astro';
+import thanks from '../../content/thanks';
+---
+
+<Scene title={thanks.title} titleWidth={thanks.titleWidth} text={thanks.text} image={thanks.image}>
+  <Button href="/" variant="light" arrow>{thanks.back}</Button>
+</Scene>

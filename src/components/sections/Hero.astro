@@ -1,0 +1,331 @@
+---
+import { getImage } from 'astro:assets';
+import Header from '../Header.astro';
+import hero from '../../content/hero';
+
+// Для мобільного в макеті інші фото, тому <picture> з двома файлами
+const load = async (name: string, { src, mobile, alt }: typeof hero.house, first = false) => ({
+  name,
+  alt,
+  first,
+  desktop: await getImage({ src, quality: 'high' }),
+  mobile: await getImage({ src: mobile, width: Math.min(mobile.width, 1100), quality: 'high' }),
+});
+
+// Шари знизу вгору. Анімація починається з ночі, тому нічні фото теж вантажаться одразу
+const backgrounds = await Promise.all([
+  load('background', hero.background, true),
+  load('background sunset', hero.sunset),
+  load('background day', hero.day),
+  load('background night', hero.night, true),
+]);
+const houses = await Promise.all([
+  load('house', hero.house, true),
+  load('house night', hero.houseNight, true),
+]);
+const sky = `--sky: url('${hero.sky.mobile.src}'); --sky-desktop: url('${hero.sky.src.src}')`;
+---
+
+<section class="hero">
+  <div class="scene">
+    {
+      backgrounds.map(({ name, alt, first, desktop, mobile }) => (
+        <picture>
+          <source media="(min-width: 600px)" srcset={desktop.src} width={desktop.attributes.width} height={desktop.attributes.height} />
+          <img class={name} src={mobile.src} width={mobile.attributes.width} height={mobile.attributes.height} alt={alt} loading={first ? 'eager' : 'lazy'} decoding={first ? 'sync' : 'async'} fetchpriority={first ? 'high' : 'low'} />
+        </picture>
+      ))
+    }
+
+    <div class="light" aria-hidden="true">
+      <div class="orbit"><div class="glow"></div></div>
+      <div class="sky" style={sky}>
+        <div class="orbit"><div class="sun"></div></div>
+      </div>
+    </div>
+
+    <Header />
+
+    <h1 class="title" data-enter="name">{hero.title}</h1>
+
+    {
+      houses.map(({ name, alt, desktop, mobile }) => (
+        <picture>
+          <source media="(min-width: 600px)" srcset={desktop.src} width={desktop.attributes.width} height={desktop.attributes.height} />
+          <img class={name} src={mobile.src} width={mobile.attributes.width} height={mobile.attributes.height} alt={alt} loading="eager" decoding="sync" fetchpriority="high" />
+        </picture>
+      ))
+    }
+
+    <div class="light rays" aria-hidden="true">
+      <div class="orbit"><div class="ray"></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Відсотки — координати шарів у фреймі 393×628 */
+  .scene {
+    position: relative;
+    aspect-ratio: 393 / 628;
+    overflow: hidden;
+    container-type: inline-size;
+    border-radius: 0 0 calc(var(--radius-pill) * 0.8) calc(var(--radius-pill) * 0.8);
+  }
+
+  .background {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* На мобільному літери щільніші (opsz 63.6), слово ширше: 5.7 проти 5.31 em */
+  .title {
+    position: absolute;
+    top: 25.32%;
+    left: 0;
+    width: 100%;
+    font-family: var(--font-logo);
+    font-size: calc(var(--text-logo) * 5.31 / 5.7);
+    font-weight: var(--weight-bold);
+    font-variation-settings: 'opsz' 63.6;
+    text-align: center;
+    text-indent: -0.0285em; /* прибирає порожнє поле зліва від «P» */
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .house {
+    position: absolute;
+    top: 32.31%;
+    left: -13.97%;
+    width: 124.93%;
+    max-width: none;
+  }
+
+  /* Інший час доби й сонце потрібні лише для анімації */
+  .day,
+  .sunset,
+  .night,
+  .light {
+    display: none;
+  }
+
+  .light,
+  .sky,
+  .orbit {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .sky {
+    mask: var(--sky) center / 100% 100% no-repeat;
+  }
+
+  /* Накладання робить кольори під променями насиченими, а не білястими */
+  .rays {
+    mix-blend-mode: overlay;
+  }
+
+  /* Центр дуги. Саму дугу малює скрипт, зсуваючи .orbit */
+  .sun,
+  .glow,
+  .ray {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--size);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    color: var(--color-sunrise);
+    translate: -50% -50%;
+  }
+
+  .sun {
+    --size: 26%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, currentColor 25%, white) 20%,
+      color-mix(in srgb, currentColor 60%, transparent) 55%,
+      transparent
+    );
+    opacity: 0;
+  }
+
+  .glow {
+    --size: 260%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, currentColor 85%, transparent),
+      color-mix(in srgb, currentColor 38%, transparent) 30%,
+      color-mix(in srgb, currentColor 12%, transparent) 62%,
+      transparent
+    );
+    opacity: 0;
+  }
+
+  .ray {
+    --size: 420%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, currentColor 85%, transparent),
+      color-mix(in srgb, currentColor 45%, transparent) 45%,
+      transparent
+    );
+    opacity: 0;
+  }
+
+  /* Початковий кадр анімації — темний ранок */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .day,
+    .sunset,
+    .night,
+    .light {
+      display: block;
+    }
+
+    .day,
+    .sunset {
+      opacity: 0;
+    }
+
+    .title,
+    .scene :global(.header) {
+      color: var(--color-bg);
+    }
+
+    .scene :global(.header) {
+      --link: var(--color-bg);
+    }
+
+    .scene :global(.header .logo) {
+      filter: grayscale(1) brightness(4);
+    }
+  }
+
+  /* Екран стоїть на місці, поки минає доба. На вертикальних планшетах він низький, тому не закріплюється */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (max-width: 599px),
+    (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-aspect-ratio: 1 / 1) {
+    .scene {
+      position: sticky;
+      top: 0;
+    }
+
+    .hero::after {
+      content: '';
+      display: block;
+      height: 240vh;
+      height: 240svh;
+    }
+  }
+
+  /* Відсотки — координати шарів у фреймі 1440×900 */
+  @media (min-width: 600px) {
+    .scene {
+      aspect-ratio: 1440 / 900;
+      border-radius: 0 0 var(--radius-pill) var(--radius-pill);
+    }
+
+    .title {
+      top: 9.33%;
+      font-size: var(--text-logo);
+      font-variation-settings: 'opsz' 144;
+      text-indent: -0.0325em;
+    }
+
+    .house {
+      top: 9.63%;
+      left: 15.63%;
+      width: 67.27%;
+    }
+
+    .sky {
+      mask-image: var(--sky-desktop);
+    }
+
+    .sun {
+      --size: 12%;
+    }
+
+    .glow {
+      --size: 130%;
+    }
+
+    .ray {
+      --size: 230%;
+    }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { playEntrance } from '../../scripts/reveal';
+
+  gsap.registerPlugin(ScrollTrigger);
+  playEntrance();
+
+  const hero = document.querySelector<HTMLElement>('.hero')!;
+  const scene = hero.querySelector<HTMLElement>('.scene')!;
+  const $ = gsap.utils.selector(hero);
+
+  // Половина дуги по горизонталі та її висота, у відсотках екрана.
+  // Дуга більша за екран: опівдні сонце над його верхнім краєм, видно лише світло
+  const ARC_X = 56;
+  const ARC_Y = 84;
+
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const color = (name: string) => getComputedStyle(hero).getPropertyValue(name).trim();
+    const light = color('--color-bg');
+    const dark = color('--color-text');
+    const suns = $('.sun, .glow, .ray');
+
+    gsap
+      .timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: hero,
+          start: 'top top',
+          // Якщо екран не закріплений, доба минає, поки його ще видно
+          end: () => `+=${hero.offsetHeight - scene.offsetHeight || scene.offsetHeight * 0.6}`,
+          scrub: 0.6,
+          invalidateOnRefresh: true,
+        },
+      })
+      // Сонце: сходить зліва з-за гір, іде дугою і сідає справа
+      .fromTo($('.orbit'), { xPercent: -ARC_X }, { xPercent: ARC_X, duration: 8.4, ease: 'sine.inOut' }, 1)
+      .fromTo($('.orbit'), { yPercent: 0 }, { yPercent: -ARC_Y, duration: 4.2, ease: 'sine.out' }, 1)
+      .to($('.orbit'), { yPercent: 0, duration: 4.2, ease: 'sine.in' }, 5.2)
+
+      // Світанок
+      .to($('.night'), { opacity: 0, duration: 2.4 }, 0.5)
+      .to(suns, { opacity: 1, duration: 1.2 }, 0.8)
+      .to($('.title, .header'), { color: dark, duration: 0.5 }, 1.5)
+      .to($('.header'), { '--link': color('--color-link'), duration: 0.5 }, 1.5)
+      .to($('.header .logo'), { filter: 'grayscale(0) brightness(1)', duration: 0.8 }, 1.5)
+
+      // День
+      .to($('.day'), { opacity: 1, duration: 1.8 }, 2.9)
+      .to(suns, { color: color('--color-sun'), duration: 1.6 }, 2.9)
+      .to($('.ray'), { opacity: 0.6, duration: 1.6 }, 2.9)
+
+      // Захід
+      .set($('.sunset'), { opacity: 1 }, 5)
+      .to($('.day'), { opacity: 0, duration: 1.7 }, 6)
+      .to(suns, { color: color('--color-sunset'), duration: 1.7 }, 5.8)
+      .to($('.ray'), { opacity: 0.8, duration: 1.7 }, 5.8)
+      .to($('.glow'), { opacity: 0.8, duration: 1.7 }, 5.8)
+      .to($('.header'), { color: light, '--link': light, duration: 0.8 }, 6.6)
+      .to($('.header .logo'), { filter: 'grayscale(1) brightness(4)', duration: 0.8 }, 6.6)
+
+      // Ніч
+      .to($('.night'), { opacity: 1, duration: 2.2 }, 8.3)
+      .to(suns, { opacity: 0, duration: 1.6 }, 8.5)
+      .to($('.title'), { color: light, duration: 0.5 }, 8.8)
+      // Коротка пауза на нічному кадрі
+      .to({}, { duration: 1 });
+  });
+</script>
