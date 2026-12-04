@@ -3,12 +3,14 @@ import Button from './Button.astro';
 import form from '../content/form';
 
 interface Props {
+  /** З якої форми заявка */
+  service: string;
   theme?: 'light' | 'dark';
   submit?: string;
   hints?: { name: string; phone: string };
 }
 
-const { theme = 'light', submit = form.submit, hints } = Astro.props;
+const { service, theme = 'light', submit = form.submit, hints } = Astro.props;
 
 const fields = [
   { name: 'name', type: 'text', autocomplete: 'name', hint: hints?.name, ...form.name },
@@ -16,8 +18,21 @@ const fields = [
 ] as const;
 ---
 
-<form class:list={['call-form', { 'on-dark': theme === 'dark' }]} method="post" novalidate data-success={form.success}>
+<form
+  class:list={['call-form', { 'on-dark': theme === 'dark' }]}
+  method="post"
+  novalidate
+  data-endpoint={form.endpoint}
+  data-success={form.success}
+  data-sending={form.sending}
+  data-failed={form.failed}
+>
+  <input type="hidden" name="service" value={service} />
   <slot />
+  {/* Пастка для ботів: людина цього поля не бачить */}
+  <div class="trap" aria-hidden="true">
+    <input type="text" name="website" tabindex="-1" autocomplete="off" />
+  </div>
   <div class="fields">
     {
       fields.map(({ name, type, autocomplete, label, error, hint }) => (
@@ -37,7 +52,10 @@ const fields = [
       ))
     }
   </div>
-  <Button type="submit" variant="dark" arrow>{submit}</Button>
+  <div class="actions">
+    <Button type="submit" variant="dark" arrow><span data-label>{submit}</span></Button>
+    <p class="status" role="alert"></p>
+  </div>
 </form>
 
 <style>
@@ -96,13 +114,20 @@ const fields = [
     color: var(--color-error);
   }
 
-  /* Текст помилки — лише для програм читання з екрана */
-  .message {
+  /* Текст помилки в полі — лише для програм читання з екрана */
+  .message,
+  .trap {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+
+  .status:not(:empty) {
+    margin-top: var(--space-xs);
+    color: var(--color-error);
+    text-align: center;
   }
 
   .call-form[data-state='error'] :global(.button) {
@@ -115,6 +140,10 @@ const fields = [
 
   .call-form[data-state='valid'] :global(.button:hover) {
     background: var(--color-gray-1);
+  }
+
+  .call-form[data-state] :global(.button:disabled) {
+    background: var(--color-gray-2);
   }
 
   @media (min-width: 1024px) {
@@ -142,9 +171,38 @@ const fields = [
     phone: (value) => value.replace(/\D/g, '').length === 12,
   };
 
+  const TIMEOUT = 30000;
+
+  async function send(form: HTMLFormElement) {
+    const data = new FormData(form);
+    const get = (name: string) => String(data.get(name) ?? '').trim();
+    const dates = [get('checkIn'), get('checkOut')].filter(Boolean).join(' – ');
+
+    // З text/plain браузер не робить попереднього запиту, на який Apps Script не вміє відповідати
+    const response = await fetch(form.dataset.endpoint!, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        name: get('name'),
+        phone: get('phone'),
+        service: [get('service'), get('house'), dates].filter(Boolean).join(', '),
+        website: get('website'),
+      }),
+      signal: AbortSignal.timeout(TIMEOUT),
+    });
+
+    // Apps Script відповідає кодом 200 навіть на помилку, тому дивимося на поле ok
+    const result = await response.json();
+    if (!result.ok) throw new Error(result.error);
+  }
+
   document.querySelectorAll<HTMLFormElement>('.call-form').forEach((form) => {
     const inputs = [...form.querySelectorAll<HTMLInputElement>('.input')];
     const labels = inputs.map((input) => input.placeholder);
+    const button = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
+    const buttonLabel = button.querySelector('[data-label]')!;
+    const buttonText = buttonLabel.textContent;
+    const status = form.querySelector('.status')!;
     const isValid = (input: HTMLInputElement) => rules[input.name](input.value);
 
     function setState(input: HTMLInputElement, state: '' | 'valid' | 'error') {
@@ -173,8 +231,14 @@ const fields = [
       });
     });
 
-    form.addEventListener('submit', (event) => {
+    function setSending(sending: boolean) {
+      button.disabled = sending;
+      buttonLabel.textContent = sending ? form.dataset.sending! : buttonText;
+    }
+
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      if (button.disabled) return;
 
       const invalid = inputs.filter((input) => !isValid(input));
       invalid.forEach((input) => setState(input, 'error'));
@@ -183,7 +247,18 @@ const fields = [
         return;
       }
 
-      // TODO: надіслати new FormData(form) туди, куди мають приходити заявки
+      status.textContent = '';
+      setSending(true);
+      try {
+        await send(form);
+      } catch (error) {
+        console.error(error);
+        status.textContent = form.dataset.failed!;
+        setSending(false);
+        return;
+      }
+
+      setSending(false);
       form.reset();
       inputs.forEach((input) => setState(input, ''));
       form.closest('dialog')?.close();

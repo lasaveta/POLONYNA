@@ -15,7 +15,7 @@ import reserve from '../content/reserve';
     <h2 class="title">{reserve.title}</h2>
     <p class="text">{reserve.text}</p>
 
-    <CallForm theme="dark" submit={reserve.submit} hints={reserve.hints}>
+    <CallForm service={reserve.service} theme="dark" submit={reserve.submit} hints={reserve.hints}>
       <input type="hidden" name="house" />
       <input type="hidden" name="checkIn" />
       <input type="hidden" name="checkOut" />
