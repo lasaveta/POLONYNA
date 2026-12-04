@@ -123,13 +123,13 @@ input {
 @keyframes enter-name {
   from {
     opacity: 0;
-    filter: blur(0.15em);
+    filter: blur(var(--enter-blur));
   }
 }
 
 @keyframes enter-block {
   from {
     opacity: 0;
-    transform: translateY(30px);
+    transform: translateY(var(--enter-offset));
   }
 }

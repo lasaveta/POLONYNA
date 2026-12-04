@@ -66,6 +66,12 @@
   --radius-md: 1rem;
   --radius-lg: 1.625rem;
   --radius-pill: 3.125rem;
+
+  /* Поява елементів: на мобільному ледь помітна. Для скролу такі самі числа — у scripts/reveal.ts */
+  --enter-offset: 8px;
+  --enter-blur: 0.04em;
+  --enter-header: -25%;
+  --enter-mountains: 2%;
 }
 
 @media (min-width: 1024px) {
@@ -87,5 +93,10 @@
 
     --space-section: 8.75rem;
     --container-padding: 3.75rem;
+
+    --enter-offset: 30px;
+    --enter-blur: 0.15em;
+    --enter-header: -100%;
+    --enter-mountains: 6%;
   }
 }

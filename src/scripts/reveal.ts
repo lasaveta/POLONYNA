@@ -3,7 +3,10 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const OFFSET = 30;
+// На мобільному анімації ледь помітні: менший зсув, без розмиття, літери майже разом
+const desktop = window.matchMedia('(min-width: 1024px)').matches;
+
+const OFFSET = desktop ? 30 : 8;
 const DURATION = 0.6;
 const STAGGER = 0.1;
 const VIEWPORT = 0.88; // блок з'являється, коли його верх піднявся до 88% висоти екрана
@@ -58,8 +61,13 @@ export function reveal(selector: string, { cards = false, trigger }: Options = {
 }
 
 // stagger — за скільки секунд стартують усі літери заголовка чи всі слова абзацу
-const TITLE = { y: 12, blur: 6, duration: 0.8, stagger: 0.5, ease: 'sine.out' };
-const TEXT = { y: 15, duration: 0.5, stagger: 0.4, ease: 'sine.out' };
+const TITLE = desktop
+  ? { y: 12, blur: 6, duration: 0.8, stagger: 0.5, ease: 'sine.out' }
+  : { y: 4, blur: 0, duration: 0.6, stagger: 0.15, ease: 'sine.out' };
+const TEXT = desktop
+  ? { y: 15, duration: 0.5, stagger: 0.4, ease: 'sine.out' }
+  : { y: 4, duration: 0.5, stagger: 0.15, ease: 'sine.out' };
+const NAME_Y = desktop ? '0.15em' : '0.04em'; // літери назви великі, тож зсув залежить від їхнього розміру
 const TEXT_DELAY = 0.2; // текст іде слідом за заголовком
 
 /** Ділить текст на слова. Рядки переносяться як звичайно */
@@ -182,7 +190,7 @@ function playName(el: HTMLElement) {
 
   gsap.from(words.flatMap(splitLetters), {
     opacity: 0,
-    y: '0.15em', // літери великі, тож і зсув залежить від їхнього розміру
+    y: NAME_Y,
     duration,
     ease,
     stagger: { amount: stagger },
@@ -223,7 +231,7 @@ export function playEntrance() {
   });
 }
 
-const IMAGE = { zoom: 1.1, fade: 0.8, duration: 1.4, ease: 'power2.out' };
+const IMAGE = { zoom: desktop ? 1.1 : 1.03, fade: 0.8, duration: 1.4, ease: 'power2.out' };
 
 interface ImageOptions {
   /** Картинка лежить у блоці, який уже з'являється сам, тож їй лишається тільки наближення */
