@@ -1,0 +1,12 @@
+{
+  "title": "Space to breathe out.",
+  "intro": "Polonyna is a small collection of timber houses on a high Carpathian meadow,\nfar from traffic, notifications, and the grey routine of the city.",
+  "house": {
+    "image": "/images/about/house.png",
+    "alt": "Person reading in a chair beside an A-frame house in a foggy autumn forest"
+  },
+  "valley": {
+    "image": "/images/about/valley.jpg",
+    "alt": "Misty mountain ridges at sunset"
+  }
+}

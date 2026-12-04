@@ -9,10 +9,10 @@ import about from '../../content/about';
     <p class="text">{about.intro}</p>
   </div>
 
-  <Image class="photo house" src={about.house.src} alt={about.house.alt} quality="high" />
+  <Image class="photo house" src={about.house.src} width={Math.min(1900, about.house.src.width)} alt={about.house.alt} quality="high" />
 
   <div class="aside">
-    <Image class="photo valley" src={about.valley.src} alt={about.valley.alt} quality="high" />
+    <Image class="photo valley" src={about.valley.src} width={Math.min(1900, about.valley.src.width)} alt={about.valley.alt} quality="high" />
     <p class="note">{about.note}</p>
   </div>
 </section>
@@ -52,8 +52,11 @@ import about from '../../content/about';
     display: contents;
   }
 
+  /* Пропорції фото з макета, щоб інше фото з адмінки не змінило сітку */
   .house {
     grid-row: 3;
+    aspect-ratio: 937 / 568;
+    object-fit: cover;
   }
 
   .valley {

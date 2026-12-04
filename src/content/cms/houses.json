@@ -1,0 +1,131 @@
+{
+  "items": [
+    {
+      "name": "Smereka",
+      "text": "The most private house, tucked between dark spruces. A reading nook by the window and a stove that warms the whole room.",
+      "details": "Sleeps 2 · 1 bedroom · King-size bed · 1 bathroom · 45 m²",
+      "features": "Wood-burning fireplace · Forest view · Reading nook · Private terrace · Pets welcome",
+      "price": 2000,
+      "photos": [
+        {
+          "image": "/images/houses/smereka/1.jpg",
+          "alt": "Smereka house with a lit terrace among dark spruces in the fog"
+        },
+        {
+          "image": "/images/houses/smereka/2.jpg",
+          "alt": "Living room with a wood stove and a wall of windows facing the forest"
+        },
+        {
+          "image": "/images/houses/smereka/3.jpg",
+          "alt": "Bedroom with a king-size bed and a forest view"
+        },
+        {
+          "image": "/images/houses/smereka/4.jpg",
+          "alt": "Bathroom with a stone sink and a glass shower"
+        },
+        {
+          "image": "/images/houses/smereka/5.jpg",
+          "alt": "Terrace with two armchairs and lanterns in the rain"
+        },
+        {
+          "image": "/images/houses/smereka/6.jpg",
+          "alt": "Spruce forest seen through a floor-to-ceiling window"
+        },
+        {
+          "image": "/images/houses/smereka/7.jpg",
+          "alt": "Reading nook with a leather armchair, a book and a cup of tea"
+        }
+      ]
+    },
+    {
+      "name": "Buk",
+      "text": "Surrounded by beech trees that turn amber every autumn. A hot tub on the deck and long evenings under the open sky.",
+      "details": "Sleeps 4 · 2 bedroom · 1 king + 2 single beds · 1 bathroom · 70 m²",
+      "features": "Hot tub on the deck · Wood-burning fireplace · Sunset deck · BBQ area · Board games · Pets welcome",
+      "price": 2800,
+      "photos": [
+        {
+          "image": "/images/houses/buk/1.jpg",
+          "alt": "Buk house with glowing windows among amber beech trees"
+        },
+        {
+          "image": "/images/houses/buk/2.jpg",
+          "alt": "Living room with a fireplace, a dining table and autumn trees outside"
+        },
+        {
+          "image": "/images/houses/buk/3.jpg",
+          "alt": "Bathroom with a freestanding tub by a panoramic window"
+        },
+        {
+          "image": "/images/houses/buk/4.jpg",
+          "alt": "Bedroom with a king-size bed under a sloped wooden ceiling"
+        },
+        {
+          "image": "/images/houses/buk/5.jpg",
+          "alt": "Steaming hot tub on the deck in the autumn forest"
+        },
+        {
+          "image": "/images/houses/buk/6.jpg",
+          "alt": "Bedroom with two single beds and a forest view"
+        },
+        {
+          "image": "/images/houses/buk/7.jpg",
+          "alt": "Board game on a wooden table in front of a stone fireplace"
+        }
+      ]
+    },
+    {
+      "name": "Verkhovyna",
+      "text": "Floor-to-ceiling glass facing the valley. Wake up to fog below you and the first light on the ridge.",
+      "details": "Sleeps 3 · 1 bedroom + loft · 1 king + loft single beds · 1 bathroom · 60 m²",
+      "features": "Panoramic windows · Wood stove · Sunrise view · Private terrace · Pets welcome · Espresso machine · Blackout curtains",
+      "price": 2000,
+      "photos": [
+        {
+          "image": "/images/houses/verkhovyna/1.jpg",
+          "alt": "Verkhovyna house on a grassy ridge at sunrise"
+        },
+        {
+          "image": "/images/houses/verkhovyna/2.jpg",
+          "alt": "Living room with panoramic windows over a misty valley"
+        },
+        {
+          "image": "/images/houses/verkhovyna/3.jpg",
+          "alt": "Bedroom with a king-size bed and a sunrise view"
+        },
+        {
+          "image": "/images/houses/verkhovyna/4.jpg",
+          "alt": "Kitchen with a wooden island, bar stools and an espresso machine"
+        },
+        {
+          "image": "/images/houses/verkhovyna/5.jpg",
+          "alt": "Sunrise over the foggy valley through a glass wall"
+        },
+        {
+          "image": "/images/houses/verkhovyna/6.jpg",
+          "alt": "Bathroom with a freestanding tub and a mountain view"
+        },
+        {
+          "image": "/images/houses/verkhovyna/7.jpg",
+          "alt": "Dog walking on the terrace beside two armchairs"
+        }
+      ]
+    }
+  ],
+  "included": "firewood · linen & towels · fast Wi-Fi · free parking · coffee & tea · fully equipped kitchen",
+  "headings": {
+    "details": "Details",
+    "features": "Features",
+    "included": "Included in every house"
+  },
+  "price": {
+    "from": "From",
+    "perNight": "UAH / night"
+  },
+  "buttons": {
+    "calendar": "Calendar",
+    "reserve": "Reserve",
+    "more": "Read more",
+    "less": "Hide"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "title": "Fog, tea, and firelight:\nlittle moments of meadow life.",
+  "photos": [
+    {
+      "image": "/images/gallery/forest.png",
+      "alt": "Path covered with fallen leaves in an autumn forest",
+      "position": "center"
+    },
+    {
+      "image": "/images/gallery/interior.png",
+      "alt": "Bed by a fireplace under a slanted window with a forest view",
+      "position": "center"
+    },
+    {
+      "image": "/images/gallery/river.png",
+      "alt": "A-frame house by a mountain river with chairs around a fire pit",
+      "position": "center"
+    },
+    {
+      "image": "/images/gallery/sheep.png",
+      "alt": "Sheep grazing on a green hillside in the fog",
+      "position": "center"
+    },
+    {
+      "image": "/images/gallery/tea.png",
+      "alt": "Cup of tea and a plaid blanket on a wooden railing above misty mountains",
+      "position": "50% 68%"
+    }
+  ],
+  "prev": "Previous photo",
+  "next": "Next photo"
+}

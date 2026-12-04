@@ -31,7 +31,7 @@ import faq from '../../content/faq';
   </div>
 
   <a class="map" href={faq.map.href} target="_blank" rel="noopener">
-    <Image class="image" src={faq.map.src} alt={faq.map.alt} quality="high" />
+    <Image class="image" src={faq.map.src} width={Math.min(2200, faq.map.src.width)} alt={faq.map.alt} quality="high" />
   </a>
 </section>
 

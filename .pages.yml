@@ -1,0 +1,364 @@
+# Налаштування адмінки Pages CMS: https://app.pagescms.org
+media:
+  input: public/images
+  output: /images
+  extensions: [jpg, jpeg, png, webp]
+  rename: safe
+
+settings:
+  content:
+    # Зберігати поля файлу, яких немає у формі (телефон спільний для шапки й контактів)
+    merge: true
+
+components:
+  photo:
+    type: object
+    fields:
+      - name: image
+        label: Фото
+        type: image
+        required: true
+      - name: alt
+        label: Що зображено на фото
+        description: Короткий опис англійською. На сайті його не видно, він потрібен Google і незрячим відвідувачам.
+        type: string
+        required: true
+
+content:
+  - name: header
+    label: Шапка
+    type: file
+    path: src/content/cms/contacts.json
+    operations: { create: false, delete: false }
+    fields:
+      - name: phone
+        label: Телефон
+        description: Цей самий номер показується в шапці, мобільному меню, внизу сайту й на сторінці політики конфіденційності. Зміниш тут — зміниться всюди.
+        type: string
+        required: true
+        pattern:
+          regex: '^\+?[\d\s()\-]{9,}$'
+          message: 'Введи номер цифрами, наприклад: +380 44 44 44 444'
+
+  - name: about
+    label: Другий блок (про нас)
+    type: file
+    path: src/content/cms/about.json
+    operations: { create: false, delete: false }
+    fields:
+      - name: title
+        label: Заголовок
+        type: string
+        required: true
+      - name: intro
+        label: Підзаголовок
+        description: Новий рядок (Enter) діє лише на комп'ютері, на телефоні текст переноситься сам.
+        type: text
+        required: true
+      - name: house
+        label: Велике фото
+        description: Горизонтальне фото, бажано від 1400 px завширшки. Краї можуть трохи обрізатися.
+        component: photo
+      - name: valley
+        label: Мале фото
+        description: Горизонтальне фото, бажано від 1100 px завширшки. На телефоні видно лише вузьку нижню смугу фото.
+        component: photo
+
+  - name: features
+    label: Третій блок (картки)
+    type: file
+    path: src/content/cms/features.json
+    operations: { create: false, delete: false }
+    fields:
+      - name: items
+        label: Картки
+        description: На сайті рівно 4 картки. Номери 01–04 ставляться самі за порядком.
+        type: object
+        list:
+          min: 4
+          max: 4
+          collapsible:
+            collapsed: true
+            summary: '{index}. {fields.title}'
+        fields:
+          - name: title
+            label: Заголовок картки
+            type: string
+            required: true
+          - name: text
+            label: Текст картки
+            type: text
+            required: true
+
+  - name: gallery
+    label: Галерея
+    type: file
+    path: src/content/cms/gallery.json
+    operations: { create: false, delete: false }
+    fields:
+      - name: title
+        label: Заголовок
+        description: Новий рядок (Enter) буде таким самим і на сайті.
+        type: text
+        required: true
+      - name: photos
+        label: Фото
+        description: Рівно 5 вертикальних фото, бажано від 900 px завширшки. Третє фото — велике в центрі.
+        type: object
+        list:
+          min: 5
+          max: 5
+          collapsible:
+            collapsed: true
+            summary: '{index}. {fields.alt}'
+        fields:
+          - name: image
+            label: Фото
+            type: image
+            required: true
+          - name: alt
+            label: Що зображено на фото
+            description: Короткий опис англійською. На сайті його не видно, він потрібен Google і незрячим відвідувачам.
+            type: string
+            required: true
+          - name: position
+            label: Яку частину фото показувати
+            description: Фото обрізається під рамку. Вибери, що має лишитися видимим.
+            type: select
+            required: true
+            default: center
+            options:
+              values:
+                - { value: center, label: Центр }
+                - { value: top, label: Верх }
+                - { value: '50% 68%', label: Трохи нижче центру }
+                - { value: bottom, label: Низ }
+      - name: prev
+        label: Кнопка «Назад» (ліва стрілка)
+        description: На сайті видно лише стрілку. Цей підпис озвучують програми для незрячих.
+        type: string
+        required: true
+      - name: next
+        label: Кнопка «Вперед» (права стрілка)
+        description: На сайті видно лише стрілку. Цей підпис озвучують програми для незрячих.
+        type: string
+        required: true
+
+  - name: houses
+    label: Будиночки
+    type: file
+    path: src/content/cms/houses.json
+    operations: { create: false, delete: false }
+    fields:
+      - name: items
+        label: Будиночки
+        type: object
+        list:
+          min: 3
+          max: 3
+          collapsible:
+            collapsed: true
+            summary: '{index}. {fields.name}'
+        fields:
+          - name: name
+            label: Назва будиночка
+            description: 'Увага: за назвою календар шукає бронювання в таблиці заявок. Якщо змінюєш назву, заміни її і в старих заявках у таблиці, інакше зайняті дати стануть вільними.'
+            type: string
+            required: true
+          - name: text
+            label: Опис будиночка
+            type: text
+            required: true
+          - name: details
+            label: Характеристики (місця, спальні, площа)
+            description: Розділяй пункти крапкою посередині « · ».
+            type: text
+            required: true
+          - name: features
+            label: Особливості (камін, тераса, краєвид)
+            description: Розділяй пункти крапкою посередині « · ».
+            type: text
+            required: true
+          - name: price
+            label: Ціна за ніч, грн
+            description: Лише число, без пробілів і літер.
+            type: number
+            required: true
+            options:
+              min: 1
+          - name: photos
+            label: Фото будиночка
+            description: Від 1 до 10 фото, бажано від 1100 px завширшки. Перше фото — головне. Порядок можна міняти перетягуванням.
+            type: object
+            list:
+              min: 1
+              max: 10
+              collapsible:
+                collapsed: true
+                summary: '{index}. {fields.alt}'
+            fields:
+              - name: image
+                label: Фото
+                type: image
+                required: true
+              - name: alt
+                label: Що зображено на фото
+                description: Короткий опис англійською. На сайті його не видно, він потрібен Google і незрячим відвідувачам.
+                type: string
+                required: true
+      - name: included
+        label: Що входить у кожен будиночок
+        description: Спільний текст для всіх будиночків. Розділяй пункти крапкою посередині « · ».
+        type: text
+        required: true
+      - name: headings
+        label: Підзаголовки в картці (спільні для всіх)
+        type: object
+        fields:
+          - name: details
+            label: Підзаголовок над характеристиками
+            type: string
+            required: true
+          - name: features
+            label: Підзаголовок над особливостями
+            type: string
+            required: true
+          - name: included
+            label: Підзаголовок над тим, що входить у ціну
+            type: string
+            required: true
+      - name: price
+        label: Підписи біля ціни
+        type: object
+        fields:
+          - name: from
+            label: Слово перед ціною
+            type: string
+            required: true
+          - name: perNight
+            label: Текст після ціни
+            type: string
+            required: true
+      - name: buttons
+        label: Кнопки (спільні для всіх)
+        type: object
+        fields:
+          - name: calendar
+            label: Кнопка календаря
+            type: string
+            required: true
+          - name: reserve
+            label: Кнопка бронювання
+            type: string
+            required: true
+          - name: more
+            label: Кнопка «Читати більше» (на телефоні)
+            type: string
+            required: true
+          - name: less
+            label: Кнопка «Згорнути» (на телефоні)
+            type: string
+            required: true
+
+  - name: faq
+    label: Питання
+    type: file
+    path: src/content/cms/faq.json
+    operations: { create: false, delete: false }
+    fields:
+      - name: items
+        label: Питання й відповіді
+        description: Можна додавати, видаляти й міняти місцями, найбільше 8. Номери ставляться самі.
+        type: object
+        list:
+          min: 1
+          max: 8
+          collapsible:
+            collapsed: true
+            summary: '{index}. {fields.question}'
+        fields:
+          - name: question
+            label: Питання
+            type: string
+            required: true
+          - name: answer
+            label: Відповідь
+            type: text
+            required: true
+      - name: map
+        label: Карта
+        type: object
+        fields:
+          - name: image
+            label: Зображення карти
+            description: Вертикальне зображення, бажано від 1100 px завширшки.
+            type: image
+            required: true
+          - name: alt
+            label: Що зображено на карті
+            description: Короткий опис англійською. На сайті його не видно, він потрібен Google і незрячим відвідувачам.
+            type: string
+            required: true
+          - name: link
+            label: Посилання, яке відкривається з карти
+            description: Відкрий потрібне місце в Google Maps, натисни «Поділитися» і скопіюй посилання сюди.
+            type: string
+            required: true
+            pattern:
+              regex: '^https://\S+$'
+              message: Посилання має починатися з https://
+
+  - name: contacts
+    label: Контакти
+    type: file
+    path: src/content/cms/contacts.json
+    operations: { create: false, delete: false }
+    fields:
+      - name: phone
+        label: Телефон
+        description: Той самий номер, що й у розділі «Шапка». Зміниш тут — зміниться всюди.
+        type: string
+        required: true
+        pattern:
+          regex: '^\+?[\d\s()\-]{9,}$'
+          message: 'Введи номер цифрами, наприклад: +380 44 44 44 444'
+      - name: address
+        label: Адреса
+        type: string
+        required: true
+      - name: addressLink
+        label: Посилання на адресу в Google Maps
+        description: Якщо змінюєш адресу, онови й посилання. У Google Maps натисни «Поділитися» і скопіюй його сюди.
+        type: string
+        required: true
+        pattern:
+          regex: '^https://\S+$'
+          message: Посилання має починатися з https://
+      - name: email
+        label: Електронна пошта (email)
+        type: string
+        required: true
+        pattern:
+          regex: '^[^\s@]+@[^\s@]+\.[^\s@]+$'
+          message: 'Введи адресу пошти, наприклад: name@gmail.com'
+
+  - name: seo
+    label: SEO (для Google)
+    type: file
+    path: src/content/cms/seo.json
+    operations: { create: false, delete: false }
+    fields:
+      - name: title
+        label: Заголовок сторінки
+        description: Видно у вкладці браузера, в Google і коли діляться посиланням. Найкраще до 60 символів.
+        type: string
+        required: true
+        options:
+          maxlength: 70
+      - name: description
+        label: Опис для пошуку
+        description: Текст під заголовком у Google. Найкраще 120–160 символів.
+        type: text
+        required: true
+        options:
+          maxlength: 200
