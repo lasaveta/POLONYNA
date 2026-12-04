@@ -2,12 +2,14 @@
 interface Props {
   direction: 'prev' | 'next';
   label: string;
+  /** Менша кнопка на десктопі: стрілки на фото будинку */
+  small?: boolean;
 }
 
-const { direction, label } = Astro.props;
+const { direction, label, small = false } = Astro.props;
 ---
 
-<button class:list={['arrow', 'press', direction]} type="button" aria-label={label} data-direction={direction}>
+<button class:list={['arrow', 'press', direction, { small }]} type="button" aria-label={label} data-direction={direction}>
   <svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
     <path d="M28 1 2 15l26 14" />
   </svg>
@@ -50,6 +52,15 @@ const { direction, label } = Astro.props;
 
     .arrow svg {
       width: auto;
+    }
+
+    /* 48.6px замість 70px */
+    .small {
+      padding: calc(var(--space-md) * 0.694);
+    }
+
+    .small svg {
+      width: calc(var(--space-md) * 1.0415);
     }
   }
 </style>

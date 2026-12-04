@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import ArrowButton from './ArrowButton.astro';
 import Button from './Button.astro';
 import houses from '../content/houses';
 
@@ -33,6 +34,10 @@ const { labels, included } = houses;
           </button>
         ))
       }
+      <div class="arrows">
+        <ArrowButton direction="prev" label={labels.prevPhoto} small />
+        <ArrowButton direction="next" label={labels.nextPhoto} small />
+      </div>
     </div>
 
     <div class="bars">
@@ -133,6 +138,11 @@ const { labels, included } = houses;
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  /* Стрілки на фото є лише на десктопі, на мобільному фото гортають свайпом */
+  .arrows {
+    display: none;
   }
 
   .bars {
@@ -304,6 +314,14 @@ const { labels, included } = houses;
       border-radius: var(--radius-md);
     }
 
+    .arrows {
+      position: absolute;
+      right: calc(1.15 * var(--space-md));
+      bottom: calc(1.47 * var(--space-md));
+      display: flex;
+      gap: calc(var(--space-md) / 3);
+    }
+
     .bars {
       gap: var(--space-md);
       margin-top: calc(var(--space-sm) + var(--space-2xs));
@@ -392,6 +410,9 @@ const { labels, included } = houses;
     }
 
     bars.forEach((bar, i) => bar.addEventListener('click', () => show(i)));
+    house.querySelectorAll<HTMLButtonElement>('.arrows [data-direction]').forEach((button) => {
+      button.addEventListener('click', () => show(active + (button.dataset.direction === 'next' ? 1 : -1)));
+    });
     onSwipe(house.querySelector<HTMLElement>('.photos')!, (step) => show(active + step));
 
     // «Read more» на мобільному. Без JS опис лишається розгорнутим

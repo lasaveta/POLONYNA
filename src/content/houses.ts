@@ -18,6 +18,8 @@ export default {
     ...houses.price,
     ...houses.buttons,
     showPhoto: 'Show photo',
+    prevPhoto: 'Previous photo',
+    nextPhoto: 'Next photo',
     prev: 'Previous house',
     next: 'Next house',
   },
